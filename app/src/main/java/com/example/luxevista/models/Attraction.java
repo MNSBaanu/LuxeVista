@@ -3,43 +3,41 @@ package com.example.luxevista.models;
 import java.io.Serializable;
 
 public class Attraction implements Serializable {
-    private String id;
-    private String name;
+    private String attractionID;
+    private String title;
     private String description;
-    private String imageUrl;
-    private double distance; // in km from hotel
-    private String category;
-    private boolean isRecommended;
+    private String location;
+    private String imageURL;
+    private String details;
+    private int imageResId;
 
     // Required empty constructor for Firebase
     public Attraction() {
     }
 
-    public Attraction(String id, String name, String description, String imageUrl, 
-                     double distance, String category, boolean isRecommended) {
-        this.id = id;
-        this.name = name;
+    public Attraction(String attractionID, String title, String description, String location, int imageResId, String details) {
+        this.attractionID = attractionID;
+        this.title = title;
         this.description = description;
-        this.imageUrl = imageUrl;
-        this.distance = distance;
-        this.category = category;
-        this.isRecommended = isRecommended;
+        this.location = location;
+        this.imageResId = imageResId;
+        this.details = details;
     }
 
-    public String getId() {
-        return id;
+    public String getAttractionID() {
+        return attractionID;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setAttractionID(String attractionID) {
+        this.attractionID = attractionID;
     }
 
-    public String getName() {
-        return name;
+    public String getTitle() {
+        return title;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getDescription() {
@@ -50,35 +48,35 @@ public class Attraction implements Serializable {
         this.description = description;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public String getLocation() {
+        return location;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setLocation(String location) {
+        this.location = location;
     }
 
-    public double getDistance() {
-        return distance;
+    public String getImageURL() {
+        return imageURL;
     }
 
-    public void setDistance(double distance) {
-        this.distance = distance;
+    public void setImageURL(String imageURL) {
+        this.imageURL = imageURL;
     }
 
-    public String getCategory() {
-        return category;
+    public String getDetails() {
+        return details;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public void setDetails(String details) {
+        this.details = details;
     }
 
-    public boolean isRecommended() {
-        return isRecommended;
+    public int getImageResId() {
+        return imageResId;
     }
 
-    public void setRecommended(boolean recommended) {
-        isRecommended = recommended;
+    public void setImageResId(int imageResId) {
+        this.imageResId = imageResId;
     }
 }

@@ -1,17 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#0D47A1</color>
-    <color name="colorPrimaryDark">#002171</color>
-    <color name="colorAccent">#757575</color>
-    <color name="colorText">#212121</color>
-    <color name="colorBackground">#F5F5F5</color>
-    <color name="colorBackgroundLight">#E0E0E0</color>
-    <color name="colorDisabled">#BDBDBD</color>
-    <color name="dividerColor">#E0E0E0</color>
+    <!-- Beach Luxury Theme - Teal & Coral Palette -->
+    <color name="colorPrimary">#00897B</color>
+    <color name="colorPrimaryDark">#00695C</color>
+    <color name="colorAccent">#FF7043</color>
+    <color name="colorText">#263238</color>
+    <color name="colorBackground">#FFF8E1</color>
+    <color name="colorBackgroundLight">#FFFBF0</color>
+    <color name="colorDisabled">#B0BEC5</color>
+    <color name="dividerColor">#CFD8DC</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="colorConfirmed">#4CAF50</color>
-    <color name="colorPending">#FFC107</color>
-    <color name="colorCancelled">#F44336</color>
-    <color name="button_background">#143550</color>
+    <color name="colorConfirmed">#26A69A</color>
+    <color name="colorPending">#FFB74D</color>
+    <color name="colorCancelled">#EF5350</color>
+    <color name="button_background">#00897B</color>
+    <color name="blue">#00897B</color>
+    <color name="primaryColor">#00897B</color>
+    <color name="primaryDark">#00695C</color>
+    <color name="primaryLight">#B2DFDB</color>
+    <color name="secondaryDark">#E64A19</color>
+    <color name="secondaryLight">#FFCCBC</color>
+    <color name="secondaryColor">#FF7043</color>
+    <color name="green">#26A69A</color>
+    <color name="textPrimary">#263238</color>
+    <color name="textSecondary">#546E7A</color>
+    <color name="cardStroke">#B2DFDB</color>
+    <color name="colorAdminPrimary">#00897B</color>
+    <color name="colorAdminPrimaryDark">#00695C</color>
+    <color name="colorAdminAccent">#4DB6AC</color>
+    <color name="colorAdminBackground">#E0F2F1</color>
+    <color name="colorAdminButton">#00695C</color>
+    <color name="colorAdminText">#00897B</color>
+    <color name="gold">#FFD54F</color>
+    <color name="coral">#FF7043</color>
+    <color name="teal">#00897B</color>
+    <color name="tealLight">#4DB6AC</color>
+    <color name="sand">#FFF8E1</color>
+    <color name="oceanBlue">#0097A7</color>
 </resources>

@@ -11,6 +11,7 @@ public class Service implements Serializable {
     private String category;
     private int duration; // in minutes
     private boolean isAvailable;
+    private int imageResId;
 
     // Required empty constructor for Firebase
     public Service() {
@@ -22,6 +23,17 @@ public class Service implements Serializable {
         this.name = name;
         this.description = description;
         this.imageUrl = imageUrl;
+        this.price = price;
+        this.category = category;
+        this.duration = duration;
+        this.isAvailable = isAvailable;
+    }
+
+    public Service(String id, String name, String description, int imageResId, double price, String category, int duration, boolean isAvailable) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.imageResId = imageResId;
         this.price = price;
         this.category = category;
         this.duration = duration;
@@ -90,5 +102,13 @@ public class Service implements Serializable {
 
     public void setAvailable(boolean available) {
         isAvailable = available;
+    }
+
+    public int getImageResId() {
+        return imageResId;
+    }
+
+    public void setImageResId(int imageResId) {
+        this.imageResId = imageResId;
     }
 }

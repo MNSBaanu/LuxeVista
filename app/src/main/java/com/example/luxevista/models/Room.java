@@ -15,17 +15,18 @@ public class Room implements Serializable {
     private int maxOccupancy;
     @PropertyName("isAvailable")
     private boolean isAvailable;
+    private int imageResId;
 
     // Required empty constructor for Firebase
     public Room() {
     }
 
-    public Room(String id, String name, String description, String imageUrl, double pricePerNight,
+    public Room(String id, String name, String description, int imageResId, double pricePerNight,
                 String type, boolean hasOceanView, int maxOccupancy, boolean isAvailable) {
         this.id = id;
         this.name = name;
         this.description = description;
-        this.imageUrl = imageUrl;
+        this.imageResId = imageResId;
         this.pricePerNight = pricePerNight;
         this.type = type;
         this.hasOceanView = hasOceanView;
@@ -105,5 +106,13 @@ public class Room implements Serializable {
     @PropertyName("isAvailable")
     public void setAvailable(boolean available) {
         isAvailable = available;
+    }
+
+    public int getImageResId() {
+        return imageResId;
+    }
+
+    public void setImageResId(int imageResId) {
+        this.imageResId = imageResId;
     }
 }

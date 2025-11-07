@@ -50,30 +50,32 @@ public class AdminAttractionAdapter extends RecyclerView.Adapter<AdminAttraction
 
     class AttractionViewHolder extends RecyclerView.ViewHolder {
         private ImageView attractionImageView;
-        private TextView attractionNameTextView;
-        private TextView attractionCategoryTextView;
-        private TextView attractionDistanceTextView;
+        private TextView attractionTitleTextView;
+        private TextView attractionLocationTextView;
+        private TextView attractionDescriptionTextView;
         private ImageView editButton;
         private ImageView deleteButton;
 
         AttractionViewHolder(@NonNull View itemView) {
             super(itemView);
             attractionImageView = itemView.findViewById(R.id.attractionImageView);
-            attractionNameTextView = itemView.findViewById(R.id.attractionNameTextView);
-            attractionCategoryTextView = itemView.findViewById(R.id.attractionCategoryTextView);
-            attractionDistanceTextView = itemView.findViewById(R.id.attractionDistanceTextView);
+            attractionTitleTextView = itemView.findViewById(R.id.attractionNameTextView);
+            attractionLocationTextView = itemView.findViewById(R.id.attractionCategoryTextView);
+            attractionDescriptionTextView = itemView.findViewById(R.id.attractionDistanceTextView);
             editButton = itemView.findViewById(R.id.editButton);
             deleteButton = itemView.findViewById(R.id.deleteButton);
         }
 
         void bind(Attraction attraction) {
-            attractionNameTextView.setText(attraction.getName());
-            attractionCategoryTextView.setText(attraction.getCategory());
-            attractionDistanceTextView.setText(attraction.getDistance() + " km");
+            attractionTitleTextView.setText(attraction.getTitle());
+            attractionLocationTextView.setText(attraction.getLocation());
+            attractionDescriptionTextView.setText(attraction.getDescription());
 
-            if (attraction.getImageUrl() != null && !attraction.getImageUrl().isEmpty()) {
+            if (attraction.getImageResId() != 0) {
+                attractionImageView.setImageResource(attraction.getImageResId());
+            } else if (attraction.getImageURL() != null && !attraction.getImageURL().isEmpty()) {
                 Glide.with(context)
-                    .load(attraction.getImageUrl())
+                    .load(attraction.getImageURL())
                     .placeholder(R.drawable.placeholder_image)
                     .into(attractionImageView);
             } else {
@@ -87,7 +89,7 @@ public class AdminAttractionAdapter extends RecyclerView.Adapter<AdminAttraction
             });
 
             deleteButton.setOnClickListener(v -> {
-                FirebaseFirestore.getInstance().collection("attractions").document(attraction.getId())
+                FirebaseFirestore.getInstance().collection("attractions").document(attraction.getAttractionID())
                         .delete()
                         .addOnSuccessListener(aVoid -> Toast.makeText(context, "Attraction deleted successfully", Toast.LENGTH_SHORT).show())
                         .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete attraction", Toast.LENGTH_SHORT).show());

@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.example.luxevista.R;
 import com.example.luxevista.RoomDetailActivity;
 import com.example.luxevista.models.Room;
@@ -22,8 +21,8 @@ import java.util.List;
 
 public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder> {
 
-    private Context context;
-    private List<Room> roomList;
+    private final Context context;
+    private final List<Room> roomList;
 
     public RoomAdapter(Context context, List<Room> roomList) {
         this.context = context;
@@ -45,12 +44,11 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
         holder.roomTypeTextView.setText(room.getType());
 
         // Show price aligned to right
-        holder.roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
+        holder.roomPriceTextView.setText(context.getString(R.string.price_per_night, room.getPricePerNight()));
         holder.roomPriceTextView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
 
         // Show availability and occupancy
-        String occupancyInfo = "Max " + room.getMaxOccupancy() + " Guests";
-        holder.roomAvailabilityTextView.setText(occupancyInfo);
+        holder.roomAvailabilityTextView.setText(context.getString(R.string.max_guests, room.getMaxOccupancy()));
 
         if (room.isHasOceanView()) {
             holder.oceanViewTextView.setVisibility(View.VISIBLE);
@@ -58,18 +56,16 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
             holder.oceanViewTextView.setVisibility(View.GONE);
         }
 
-        if (room.getImageUrl() != null && !room.getImageUrl().isEmpty()) {
-            Glide.with(context)
-                    .load(room.getImageUrl())
-                    .placeholder(R.drawable.placeholder_image)
-                    .into(holder.roomImageView);
+        // Set room image from drawable resource
+        if (room.getImageResId() != 0) {
+            holder.roomImageView.setImageResource(room.getImageResId());
         } else {
             holder.roomImageView.setImageResource(R.drawable.placeholder_image);
         }
 
         holder.roomCardView.setOnClickListener(v -> {
             if (room.getId() == null || room.getId().isEmpty()) {
-                Toast.makeText(context, "Missing room ID", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, R.string.missing_room_id, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -84,7 +80,7 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
         return roomList.size();
     }
 
-    public class RoomViewHolder extends RecyclerView.ViewHolder {
+    public static class RoomViewHolder extends RecyclerView.ViewHolder {
         CardView roomCardView;
         ImageView roomImageView;
         TextView roomNameTextView, roomTypeTextView, roomPriceTextView, oceanViewTextView, roomAvailabilityTextView;

@@ -56,7 +56,30 @@ public class AdminAttractionActivity extends AppCompatActivity {
                 attractionList.clear();
                 for (QueryDocumentSnapshot snapshot : queryDocumentSnapshots) {
                     Attraction attraction = snapshot.toObject(Attraction.class);
-                    attraction.setId(snapshot.getId());
+                    attraction.setAttractionID(snapshot.getId());
+
+                    // Assign local image based on attraction title
+                    switch (attraction.getTitle()) {
+                        case "Infinity Pool":
+                            attraction.setImageResId(R.drawable.attraction_infinitypool);
+                            break;
+                        case "Private Beach":
+                            attraction.setImageResId(R.drawable.attraction_privatebeach);
+                            break;
+                        case "Fitness Center":
+                            attraction.setImageResId(R.drawable.attraction_fitnesscenter);
+                            break;
+                        case "Kids Play Area":
+                            attraction.setImageResId(R.drawable.attraction_kidsplayarea);
+                            break;
+                        case "Rooftop Restaurant":
+                            attraction.setImageResId(R.drawable.attraction_rooftoprestaurant);
+                            break;
+                        default:
+                            attraction.setImageResId(R.drawable.placeholder_image);
+                            break;
+                    }
+
                     attractionList.add(attraction);
                 }
                 attractionAdapter.notifyDataSetChanged();
