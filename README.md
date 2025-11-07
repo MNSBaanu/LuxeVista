@@ -1,93 +1,161 @@
-# 🌴 LuxeVista Resort App
+﻿# LuxeVista
 
-Welcome to **LuxeVista** — a modern Android application tailored for resort guests to explore rooms, services, and local attractions, and make bookings seamlessly.
+A comprehensive Android hotel management application built with Java and Firebase, designed for both guests and administrators to manage hotel operations seamlessly.
 
-![LuxeVista Banner](4tos/home.png)
+## Overview
 
----
+LuxeVista is a full-featured hotel management system that provides:
+- Guest booking and reservation management
+- Room, service, and attraction browsing
+- Admin dashboard for hotel operations
+- Real-time analytics and reporting
+- Firebase integration for authentication and data storage
 
-## 📱 Features
+## Features
 
-- 🔐 **User Authentication** – Login/Register with validation.
-- 🛏️ **Room Booking** – Browse available rooms, filter by type, price, and availability.
-- 🧘 **Service Booking** – Book relaxing spa treatments, romantic candlelight dinners, and more.
-- 🌍 **Nearby Attractions** – Discover local attractions with details and images.
-- 👤 **User Profile** – Upload profile pictures, view booking stats (confirmed/cancelled/total).
-- 🔄 **Firestore Integration** – All data (users, rooms, bookings, services) handled via Firebase Firestore.
-- ☁️ **Cloudinary Support** – Profile image uploads are stored on Cloudinary.
+### Guest Features
+- **User Authentication**: Secure login and registration system
+- **Room Booking**: Browse and book available hotel rooms
+- **Services**: Access hotel services (spa, dining, etc.)
+- **Attractions**: Discover local attractions and activities
+- **Booking Management**: View and manage personal bookings
+- **Profile Management**: Update user profile and preferences
 
----
+### Admin Features
+- **Dashboard**: Comprehensive admin panel for hotel management
+- **Room Management**: Add, edit, and manage hotel rooms
+- **Service Management**: Manage hotel services and amenities
+- **Attraction Management**: Curate local attractions for guests
+- **Booking Administration**: View and manage all guest bookings
+- **Guest Management**: Monitor and manage guest information
+- **Analytics**: View booking statistics and trends
+- **Reports**: Generate detailed operational reports
 
-## ✨ UI Screenshots
+## Tech Stack
 
-| Home | Room Details | Profile |
-|------|---------------|---------|
-| ![Home](4tos/home.png) | ![Details](4tos/details.png) | ![Profile](4tos/profile.png) |
+- **Language**: Java 11
+- **Platform**: Android (Min SDK 33, Target SDK 35)
+- **Build System**: Gradle 8.9.1
+- **Backend**: Firebase
+  - Firebase Authentication
+  - Firebase Firestore
+  - Firebase Realtime Database
+  - Firebase Storage
+- **Image Loading**: Glide 4.16.0
+- **Cloud Storage**: Cloudinary 2.3.1
+- **Networking**: OkHttp 4.9.3
 
-| Login | Register | Services |
-|------|---------|----------|
-| ![Login](4tos/login.png) | ![Register](4tos/register.png) | ![Services](4tos/services.png) |
-
-| Attractions |
-|-------------|
-| ![Attractions](4tos/attractions.png) |
-
----
-
-## 🛠️ Tech Stack
-
-- **Android** (Java)
-- **Firebase Firestore** – Realtime database
-- **Firebase Auth** – Authentication system
-- **Cloudinary** – Image storage (profile uploads)
-- **Glide** – Image loading
-- **Material UI + ConstraintLayout** – Clean and responsive layout
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Android Studio (latest)
-- Firebase project + Cloudinary account
-- Enable Firestore & Firebase Auth in Firebase Console
-
-### Setup
-
-1. Clone the repository:
-   ```bash
-   [git clone https://github.com/your-username/luxevista.git](https://github.com/sandeepaMallawarachchi/luxevista)
-Open with Android Studio and sync Gradle.
-
-2. Add your Firebase config:
-
-3. Place google-services.json inside app/.
-
-4. Replace Cloudinary credentials in ProfileFragment.java:
-
-new Cloudinary(ObjectUtils.asMap(
-  "cloud_name", "your_cloud_name",
-  "api_key", "your_api_key",
-  "api_secret", "your_api_secret"
-));
-
-5. Run on emulator or Android device.
-
-##🔒 Permissions
-Make sure to include this permission in your AndroidManifest.xml:
-
-```bash
-<uses-permission android:name="android.permission.INTERNET"/>
+## Project Structure
 
 ```
+app/src/main/java/com/example/luxevista/
+├── activities/          # Main app activities
+│   ├── MainActivity.java
+│   ├── LoginActivity.java
+│   ├── RegisterActivity.java
+│   ├── HomeActivity.java
+│   ├── AdminActivity.java
+│   └── ...
+├── fragments/          # UI fragments
+│   ├── HomeFragment.java
+│   ├── BookingsFragment.java
+│   ├── AttractionsFragment.java
+│   ├── ServicesFragment.java
+│   └── ProfileFragment.java
+├── adapters/           # RecyclerView adapters
+│   ├── RoomAdapter.java
+│   ├── BookingAdapter.java
+│   ├── AttractionAdapter.java
+│   └── ServiceAdapter.java
+├── models/             # Data models
+│   ├── Room.java
+│   ├── Booking.java
+│   ├── Attraction.java
+│   └── Service.java
+└── FirebaseManager.java # Firebase operations handler
+```
 
-##🤝 Contribution
-Feel free to fork the repo and submit pull requests. You can improve the UI/UX, optimize performance, or integrate new features like payment gateways!
+## Prerequisites
 
-##📬 Contact
-Developer: sandeepa
-Email: sandeepamallawarachchi444@gmail.com
-LinkedIn: [[your-linkedin-profile]](https://www.linkedin.com/in/sandeepa-mallawarachchi/)
+- Android Studio Arctic Fox or later
+- JDK 11 or higher
+- Android SDK 33 or higher
+- Firebase account and project setup
+- Google Services configuration file
 
-© 2025 LuxeVista. All rights reserved.
+## Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd luxevista
+   ```
+
+2. **Firebase Configuration**
+   - Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
+   - Add an Android app to your Firebase project
+   - Download `google-services.json` and place it in the `app/` directory
+   - Enable Firebase Authentication, Firestore, Realtime Database, and Storage
+
+3. **Cloudinary Setup** (Optional)
+   - Create a Cloudinary account for image management
+   - Configure Cloudinary credentials in your app
+
+4. **Build the project**
+   ```bash
+   ./gradlew build
+   ```
+
+5. **Run the app**
+   - Open the project in Android Studio
+   - Connect an Android device or start an emulator
+   - Click Run or use `./gradlew installDebug`
+
+## Configuration
+
+### Firebase Setup
+Ensure your `google-services.json` is properly configured with:
+- Authentication providers enabled
+- Firestore database created
+- Storage bucket configured
+- Realtime Database initialized
+
+### Permissions
+The app requires the following permissions:
+- `INTERNET` - For network operations and Firebase connectivity
+
+## Building
+
+```bash
+# Debug build
+./gradlew assembleDebug
+
+# Release build
+./gradlew assembleRelease
+
+# Run tests
+./gradlew test
+```
+
+## Version Information
+
+- **Version Code**: 1
+- **Version Name**: 1.0
+- **Application ID**: com.example.luxevista
+
+## Dependencies
+
+Key dependencies include:
+- AndroidX AppCompat, Material Design, ConstraintLayout
+- Firebase BOM 33.12.0
+- Glide for image loading
+- Cloudinary for cloud image management
+- OkHttp for networking
+
+See `app/build.gradle` for complete dependency list.
+
+## License
+
+MNSBaanu
+
+

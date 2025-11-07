@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "898375924662",
-    "project_id": "testapp-25cca",
-    "storage_bucket": "testapp-25cca.firebasestorage.app"
+    "project_number": "1027559154144",
+    "project_id": "luxevista-c9492",
+    "storage_bucket": "luxevista-c9492.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:898375924662:android:672070c3680f34c1b2df17",
+        "mobilesdk_app_id": "1:1027559154144:android:830ef365b194f15e0acb85",
         "android_client_info": {
           "package_name": "com.example.luxevista"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAMLqDdyCSEYxXuYbPMmE_ISnMnKFwPs00"
+          "current_key": "AIzaSyB_wfZKqbmgdC1n9yRPRlv1dLGDO_l9-do"
         }
       ],
       "services": {

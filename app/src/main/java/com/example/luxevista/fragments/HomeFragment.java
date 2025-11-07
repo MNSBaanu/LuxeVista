@@ -103,6 +103,22 @@ public class HomeFragment extends Fragment {
             for (QueryDocumentSnapshot snapshot : queryDocumentSnapshots) {
                 Room room = snapshot.toObject(Room.class);
                 room.setId(snapshot.getId());
+                // Set imageResId based on room type or name (case-insensitive, trimmed)
+                String type = room.getType() != null ? room.getType().trim().toLowerCase() : "";
+                String name = room.getName() != null ? room.getName().trim().toLowerCase() : "";
+                if (type.contains("deluxe") || name.contains("deluxe")) {
+                    room.setImageResId(R.drawable.room_delux);
+                } else if (type.contains("single") || name.contains("single")) {
+                    room.setImageResId(R.drawable.room_single);
+                } else if (type.contains("executive") || name.contains("executive")) {
+                    room.setImageResId(R.drawable.room_executive);
+                } else if (type.contains("standard") || name.contains("standard")) {
+                    room.setImageResId(R.drawable.room_standard);
+                } else if (type.contains("family") || name.contains("family")) {
+                    room.setImageResId(R.drawable.room_family);
+                } else {
+                    room.setImageResId(R.drawable.placeholder_image);
+                }
                 roomList.add(room);
             }
             filterRooms();
@@ -116,7 +132,9 @@ public class HomeFragment extends Fragment {
         for (Room room : roomList) {
             boolean matchesType = selectedType.equals("All") || room.getType().equalsIgnoreCase(selectedType);
             boolean matchesPrice = selectedMaxPrice == 100000 || room.getPricePerNight() <= selectedMaxPrice;
-            boolean matchesSearch = room.getName().toLowerCase().contains(query);
+            String type = room.getType();
+            String q = query;
+            boolean matchesSearch = type != null && q != null && type.toLowerCase().contains(q.toLowerCase());
 
             if (matchesType && matchesPrice && matchesSearch) {
                 filteredList.add(room);
