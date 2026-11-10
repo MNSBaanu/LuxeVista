@@ -68,12 +68,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         bookNowButton = findViewById(R.id.bookNowButton);
 
         // Set up back button
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        backButton.setOnClickListener(v -> finish());
 
         // Load room details
         loadRoomDetails();
@@ -129,6 +124,13 @@ public class RoomDetailActivity extends AppCompatActivity {
                 bookRoom();
             }
         });
+
+        // Set image from drawable resource
+        if (room.getImageResId() != 0) {
+            roomImageView.setImageResource(room.getImageResId());
+        } else {
+            roomImageView.setImageResource(R.drawable.placeholder_image);
+        }
     }
 
     private void loadRoomDetails() {
@@ -136,17 +138,6 @@ public class RoomDetailActivity extends AppCompatActivity {
         roomTypeTextView.setText(room.getType());
         roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
         roomDescriptionTextView.setText(room.getDescription());
-
-        // Load image using Glide
-        if (room.getImageUrl() != null && !room.getImageUrl().isEmpty()) {
-            Glide.with(this)
-                .load(room.getImageUrl())
-                .placeholder(R.drawable.placeholder_image)
-//                .error(R.drawable.error_image)
-                .into(roomImageView);
-        } else {
-            roomImageView.setImageResource(R.drawable.placeholder_image);
-        }
     }
 
     private void showDatePickerDialog(final boolean isCheckIn) {

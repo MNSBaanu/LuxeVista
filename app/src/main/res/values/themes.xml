@@ -7,4 +7,19 @@
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <style name="Theme.Luxevista.Admin" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorAdminPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorAdminPrimaryDark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/colorAdminAccent</item>
+        <item name="android:windowBackground">@color/colorAdminBackground</item>
+        <item name="android:textColorPrimary">@color/colorAdminText</item>
+    </style>
+
+    <style name="SplashTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_gradient</item>
+        <item name="android:statusBarColor">@color/teal</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

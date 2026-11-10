@@ -46,12 +46,7 @@ public class AttractionDetailActivity extends AppCompatActivity {
         viewOnMapButton = findViewById(R.id.viewOnMapButton);
 
         // Set up back button
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        backButton.setOnClickListener(v -> finish());
 
         // Load attraction details
         loadAttractionDetails();
@@ -61,7 +56,7 @@ public class AttractionDetailActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 // This is a placeholder - in a real app, you would use actual coordinates
-                Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(attraction.getName()));
+                Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + Uri.encode(attraction.getLocation()));
                 Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
                 startActivity(Intent.createChooser(mapIntent, "Open with"));
             }
@@ -69,18 +64,14 @@ public class AttractionDetailActivity extends AppCompatActivity {
     }
 
     private void loadAttractionDetails() {
-        attractionNameTextView.setText(attraction.getName());
-        attractionCategoryTextView.setText(attraction.getCategory());
-        attractionDistanceTextView.setText(attraction.getDistance() + " km away");
+        attractionNameTextView.setText(attraction.getTitle());
+        attractionCategoryTextView.setText(attraction.getLocation());
+        attractionDistanceTextView.setText(attraction.getDetails());
         attractionDescriptionTextView.setText(attraction.getDescription());
 
-        // Load image using Glide
-        if (attraction.getImageUrl() != null && !attraction.getImageUrl().isEmpty()) {
-            Glide.with(this)
-                .load(attraction.getImageUrl())
-                .placeholder(R.drawable.placeholder_image)
-//                .error(R.drawable.error_image)
-                .into(attractionImageView);
+        // Set image from drawable resource
+        if (attraction.getImageResId() != 0) {
+            attractionImageView.setImageResource(attraction.getImageResId());
         } else {
             attractionImageView.setImageResource(R.drawable.placeholder_image);
         }

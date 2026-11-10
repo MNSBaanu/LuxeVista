@@ -29,57 +29,39 @@
             android:layout_marginTop="8dp"
             android:layout_gravity="center"/>
 
-        <!-- Name -->
+        <!-- Title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Attraction Name"
+            android:text="Title"
             android:textSize="14sp"
             android:textColor="@color/black"
             android:layout_marginTop="16dp"/>
 
         <EditText
-            android:id="@+id/nameEditText"
+            android:id="@+id/titleEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Enter attraction name"
+            android:hint="Enter title"
             android:inputType="text"
             android:background="@drawable/edit_text_background"
             android:padding="12dp"/>
 
-        <!-- Category -->
+        <!-- Location -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Category"
+            android:text="Location"
             android:textSize="14sp"
             android:textColor="@color/black"
             android:layout_marginTop="16dp"/>
 
         <EditText
-            android:id="@+id/categoryEditText"
+            android:id="@+id/locationEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Enter category"
+            android:hint="Enter location"
             android:inputType="text"
-            android:background="@drawable/edit_text_background"
-            android:padding="12dp"/>
-
-        <!-- Distance -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Distance (km)"
-            android:textSize="14sp"
-            android:textColor="@color/black"
-            android:layout_marginTop="16dp"/>
-
-        <EditText
-            android:id="@+id/distanceEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter distance in km"
-            android:inputType="numberDecimal"
             android:background="@drawable/edit_text_background"
             android:padding="12dp"/>
 
@@ -102,14 +84,24 @@
             android:background="@drawable/edit_text_background"
             android:padding="12dp"/>
 
-        <!-- Recommended Checkbox -->
-        <CheckBox
-            android:id="@+id/isRecommendedCheckBox"
+        <!-- Details -->
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Recommended"
+            android:text="Details"
+            android:textSize="14sp"
             android:textColor="@color/black"
             android:layout_marginTop="16dp"/>
+
+        <EditText
+            android:id="@+id/detailsEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter details"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:background="@drawable/edit_text_background"
+            android:padding="12dp"/>
 
         <!-- Save Button -->
         <Button

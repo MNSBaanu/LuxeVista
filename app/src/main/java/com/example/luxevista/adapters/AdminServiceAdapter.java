@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Service;
 import com.example.luxevista.AddServiceActivity;
+import com.example.luxevista.ServiceDetailActivity;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
@@ -71,14 +72,28 @@ public class AdminServiceAdapter extends RecyclerView.Adapter<AdminServiceAdapte
             serviceCategoryTextView.setText(service.getCategory());
             servicePriceTextView.setText("LKR " + service.getPrice());
 
-            if (service.getImageUrl() != null && !service.getImageUrl().isEmpty()) {
+            if (service.getImageResId() != 0) {
+                // Show local drawable image if available
+                serviceImageView.setImageResource(service.getImageResId());
+            } else if (service.getImageUrl() != null && !service.getImageUrl().isEmpty()) {
+                // Otherwise, load from URL
                 Glide.with(context)
                     .load(service.getImageUrl())
                     .placeholder(R.drawable.placeholder_image)
                     .into(serviceImageView);
             } else {
+                // Fallback to placeholder
                 serviceImageView.setImageResource(R.drawable.placeholder_image);
             }
+
+            // View service details on image or name click
+            View.OnClickListener viewListener = v -> {
+                Intent intent = new Intent(context, ServiceDetailActivity.class);
+                intent.putExtra("service", service);
+                context.startActivity(intent);
+            };
+            serviceImageView.setOnClickListener(viewListener);
+            serviceNameTextView.setOnClickListener(viewListener);
 
             editButton.setOnClickListener(v -> {
                 Intent intent = new Intent(context, AddServiceActivity.class);

@@ -45,13 +45,9 @@ public class ServiceAdapter extends RecyclerView.Adapter<ServiceAdapter.ServiceV
         holder.servicePriceTextView.setText("LKR " + service.getPrice());
         holder.serviceDurationTextView.setText(service.getDuration() + " min");
         
-        // Load image using Glide
-        if (service.getImageUrl() != null && !service.getImageUrl().isEmpty()) {
-            Glide.with(context)
-                .load(service.getImageUrl())
-                .placeholder(R.drawable.placeholder_image)
-//                .error(R.drawable.error_image)
-                .into(holder.serviceImageView);
+        // Set service image from drawable resource
+        if (service.getImageResId() != 0) {
+            holder.serviceImageView.setImageResource(service.getImageResId());
         } else {
             holder.serviceImageView.setImageResource(R.drawable.placeholder_image);
         }

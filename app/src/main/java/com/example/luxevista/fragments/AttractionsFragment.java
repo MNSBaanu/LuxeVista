@@ -58,6 +58,22 @@ public class AttractionsFragment extends Fragment {
                     attractionList.clear();
                     for (com.google.firebase.firestore.DocumentSnapshot doc : queryDocumentSnapshots) {
                         Attraction attraction = doc.toObject(Attraction.class);
+                        // Set imageResId based on title or location (case-insensitive, trimmed)
+                        String title = attraction.getTitle() != null ? attraction.getTitle().trim().toLowerCase() : "";
+                        String location = attraction.getLocation() != null ? attraction.getLocation().trim().toLowerCase() : "";
+                        if (title.contains("infinity") || location.contains("infinity")) {
+                            attraction.setImageResId(R.drawable.attraction_infinitypool);
+                        } else if (title.contains("beach") || location.contains("beach")) {
+                            attraction.setImageResId(R.drawable.attraction_privatebeach);
+                        } else if (title.contains("fitness") || location.contains("fitness")) {
+                            attraction.setImageResId(R.drawable.attraction_fitnesscenter);
+                        } else if (title.contains("kids") || location.contains("kids")) {
+                            attraction.setImageResId(R.drawable.attraction_kidsplayarea);
+                        } else if (title.contains("rooftop") || location.contains("rooftop")) {
+                            attraction.setImageResId(R.drawable.attraction_rooftoprestaurant);
+                        } else {
+                            attraction.setImageResId(R.drawable.placeholder_image);
+                        }
                         attractionList.add(attraction);
                     }
                     attractionAdapter.notifyDataSetChanged();

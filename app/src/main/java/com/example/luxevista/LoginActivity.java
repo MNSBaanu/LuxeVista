@@ -17,36 +17,40 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEditText, passwordEditText;
     private Button loginButton;
-    private TextView signUpText;
-    private ImageView passwordToggle;
+    private TextView signUpTextView;
+    private ImageView backButton;
     private FirebaseAuth mAuth;
-    private boolean passwordVisible = false;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize Firebase Auth
+        // Initialize Firebase Auth and Firestore
         mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         // Initialize UI elements
         emailEditText = findViewById(R.id.emailEditText);
         passwordEditText = findViewById(R.id.passwordEditText);
         loginButton = findViewById(R.id.loginButton);
-        signUpText = findViewById(R.id.signUpText);
-        passwordToggle = findViewById(R.id.passwordToggle);
+        signUpTextView = findViewById(R.id.signUpTextView);
+        backButton = findViewById(R.id.backButton);
 
-        // Set up password visibility toggle
-        passwordToggle.setOnClickListener(new View.OnClickListener() {
+        // Set up back button
+        backButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                togglePasswordVisibility();
+                finish();
             }
         });
 
@@ -59,28 +63,12 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         // Set up sign up text
-        signUpText.setOnClickListener(new View.OnClickListener() {
+        signUpTextView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
             }
         });
-    }
-
-    private void togglePasswordVisibility() {
-        if (passwordVisible) {
-            // Hide password
-            passwordEditText.setInputType(129); // Password
-            passwordToggle.setImageResource(R.drawable.ic_eye_closed);
-        } else {
-            // Show password
-            passwordEditText.setInputType(1); // Visible
-            passwordToggle.setImageResource(R.drawable.ic_eye);
-        }
-        passwordVisible = !passwordVisible;
-        
-        // Move cursor to end of text
-        passwordEditText.setSelection(passwordEditText.getText().length());
     }
 
     private void loginUser() {
@@ -98,23 +86,57 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Show progress
-        // progressBar.setVisibility(View.VISIBLE);
-
-        // Authenticate user
+        // Authenticate user with Firebase
         mAuth.signInWithEmailAndPassword(email, password)
-                .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
+                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
-                        // progressBar.setVisibility(View.GONE);
                         if (task.isSuccessful()) {
-                            Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
-                            if (email.equalsIgnoreCase("admin@gmail.com")) {
-                                startActivity(new Intent(LoginActivity.this, AdminActivity.class));
-                            } else {
-                                startActivity(new Intent(LoginActivity.this, HomeActivity.class));
+                            FirebaseUser user = mAuth.getCurrentUser();
+                            if (user != null) {
+                                // Fetch user role from Firestore
+                                db.collection("users").document(user.getUid())
+                                        .get()
+                                        .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+                                            @Override
+                                            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                                                if (task.isSuccessful() && task.getResult() != null) {
+                                                    DocumentSnapshot document = task.getResult();
+                                                    if (document.exists()) {
+                                                        String role = document.getString("role");
+                                                        if (role != null) {
+                                                            if ("Admin".equalsIgnoreCase(role)) {
+                                                                Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
+                                                                Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
+                                                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                                                startActivity(intent);
+                                                                finish();
+                                                            } else if ("Guest".equalsIgnoreCase(role)) {
+                                                                Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
+                                                                Toast.makeText(LoginActivity.this, "Redirecting to HomeActivity", Toast.LENGTH_SHORT).show();
+                                                                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                                                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                                                try {
+                                                                    startActivity(intent);
+                                                                } catch (Exception e) {
+                                                                    Toast.makeText(LoginActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                                                }
+                                                                finish();
+                                                            } else {
+                                                                Toast.makeText(LoginActivity.this, "Unknown user role", Toast.LENGTH_SHORT).show();
+                                                            }
+                                                        } else {
+                                                            Toast.makeText(LoginActivity.this, "User role not found", Toast.LENGTH_SHORT).show();
+                                                        }
+                                                    } else {
+                                                        Toast.makeText(LoginActivity.this, "User profile not found", Toast.LENGTH_SHORT).show();
+                                                    }
+                                                } else {
+                                                    Toast.makeText(LoginActivity.this, "Failed to fetch user profile", Toast.LENGTH_SHORT).show();
+                                                }
+                                            }
+                                        });
                             }
-                            finish();
                         } else {
                             Toast.makeText(LoginActivity.this, "Authentication failed: " + task.getException().getMessage(), 
                                     Toast.LENGTH_SHORT).show();
