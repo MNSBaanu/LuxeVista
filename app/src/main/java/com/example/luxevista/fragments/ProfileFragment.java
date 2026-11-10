@@ -1,5 +1,6 @@
 package com.example.luxevista.fragments;
 
+import com.example.luxevista.BuildConfig;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -119,9 +120,9 @@ public class ProfileFragment extends Fragment {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
                 Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", "dfytmvzw5",
-                        "api_key", "REDACTED",
-                        "api_secret", "REDACTED"
+                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
+                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
+                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
                 ));
 
                 Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());

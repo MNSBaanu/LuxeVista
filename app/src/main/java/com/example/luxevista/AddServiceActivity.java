@@ -122,9 +122,9 @@ public class AddServiceActivity extends AppCompatActivity {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
                 Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", "dfytmvzw5",
-                        "api_key", "REDACTED",
-                        "api_secret", "REDACTED"
+                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
+                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
+                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
                 ));
                 Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
                 String uploadedUrl = (String) uploadResult.get("secure_url");
