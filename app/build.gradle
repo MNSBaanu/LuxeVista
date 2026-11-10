@@ -15,6 +15,17 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        def localProps = new Properties()
+        def localPropsFile = rootProject.file('local.properties')
+        if (localPropsFile.exists()) localPropsFile.withInputStream { localProps.load(it) }
+        buildConfigField "String", "CLOUDINARY_CLOUD_NAME", "\"${localProps.getProperty('cloudinary.cloud_name', '')}\""
+        buildConfigField "String", "CLOUDINARY_API_KEY", "\"${localProps.getProperty('cloudinary.api_key', '')}\""
+        buildConfigField "String", "CLOUDINARY_API_SECRET", "\"${localProps.getProperty('cloudinary.api_secret', '')}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

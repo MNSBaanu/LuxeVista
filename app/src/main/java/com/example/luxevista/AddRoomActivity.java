@@ -138,9 +138,9 @@ public class AddRoomActivity extends AppCompatActivity {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
                 Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", "dfytmvzw5",
-                        "api_key", "638346467257877",
-                        "api_secret", "eZcdojjN6nxFEvHZsJgKXiJhtvY"
+                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
+                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
+                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
                 ));
                 Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
                 String uploadedUrl = (String) uploadResult.get("secure_url");
