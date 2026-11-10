@@ -17,7 +17,7 @@ import com.example.luxevista.FirebaseManager;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Room;
 import com.example.luxevista.AddRoomActivity;
-import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
@@ -73,12 +73,17 @@ public class AdminRoomAdapter extends RecyclerView.Adapter<AdminRoomAdapter.Room
             roomTypeTextView.setText(room.getType());
             roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
 
-            if (room.getImageUrl() != null && !room.getImageUrl().isEmpty()) {
+            if (room.getImageResId() != 0) {
+                // Show local drawable image if available
+                roomImageView.setImageResource(room.getImageResId());
+            } else if (room.getImageUrl() != null && !room.getImageUrl().isEmpty()) {
+                // Otherwise, load from URL
                 Glide.with(context)
                     .load(room.getImageUrl())
                     .placeholder(R.drawable.placeholder_image)
                     .into(roomImageView);
             } else {
+                // Fallback to placeholder
                 roomImageView.setImageResource(R.drawable.placeholder_image);
             }
 
@@ -89,8 +94,10 @@ public class AdminRoomAdapter extends RecyclerView.Adapter<AdminRoomAdapter.Room
             });
 
             deleteButton.setOnClickListener(v -> {
-                DatabaseReference roomRef = FirebaseManager.getInstance().getRoomsReference().child(room.getId());
-                roomRef.removeValue()
+                FirebaseFirestore.getInstance()
+                    .collection("rooms")
+                    .document(room.getId())
+                    .delete()
                     .addOnSuccessListener(aVoid -> Toast.makeText(context, "Room deleted successfully", Toast.LENGTH_SHORT).show())
                     .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete room", Toast.LENGTH_SHORT).show());
             });

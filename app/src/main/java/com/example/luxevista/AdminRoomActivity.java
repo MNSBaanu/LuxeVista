@@ -43,8 +43,9 @@ public class AdminRoomActivity extends AppCompatActivity {
         roomsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         roomsRecyclerView.setAdapter(roomAdapter);
 
-        // Load rooms from Firebase
-        loadRooms();
+        // Load demo rooms with local images
+        // loadDemoRooms();
+        loadRooms(); // Now loading rooms from Firebase
 
         // Set up click listeners
         backButton.setOnClickListener(v -> finish());
@@ -71,5 +72,15 @@ public class AdminRoomActivity extends AppCompatActivity {
             .addOnFailureListener(e -> {
                 Toast.makeText(AdminRoomActivity.this, "Failed to load rooms", Toast.LENGTH_SHORT).show();
             });
+    }
+
+    private void loadDemoRooms() {
+        roomList.clear();
+        roomList.add(new Room("1", "Deluxe Room", "Spacious room with luxury amenities", R.drawable.room_delux, 15000, "Deluxe", true, 2, true));
+        roomList.add(new Room("2", "Single Room", "Cozy room for solo travelers", R.drawable.room_single, 8000, "Single", false, 1, true));
+        roomList.add(new Room("3", "Executive Room", "Premium room for business guests", R.drawable.room_executive, 20000, "Executive", true, 2, true));
+        roomList.add(new Room("4", "Standard Room", "Comfortable and affordable", R.drawable.room_standard, 10000, "Standard", false, 2, true));
+        roomList.add(new Room("5", "Family Room", "Spacious room for families", R.drawable.room_family, 18000, "Family", true, 4, true));
+        roomAdapter.notifyDataSetChanged();
     }
 } 

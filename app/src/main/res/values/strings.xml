@@ -63,5 +63,12 @@
     <string name="search_rooms">Search rooms...</string>
     <string name="todo">TODO</string>
     <string name="service_management_coming_soon">Service management coming soon...</string>
+    <string name="activity_icon">Activity icon</string>
+    <string name="management_icon">Management icon</string>
+    <string name="service_image">Service image</string>
+    <string name="attraction_image">Attraction image</string>
+    <string name="price_per_night">LKR %1$.2f / night</string>
+    <string name="max_guests">Max %1$d Guests</string>
+    <string name="missing_room_id">Missing room ID</string>
 
 </resources>

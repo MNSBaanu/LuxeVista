@@ -65,12 +65,7 @@ public class ServiceDetailActivity extends AppCompatActivity {
         bookNowButton = findViewById(R.id.bookNowButton);
 
         // Set up back button
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        backButton.setOnClickListener(v -> finish());
 
         // Load service details
         loadServiceDetails();

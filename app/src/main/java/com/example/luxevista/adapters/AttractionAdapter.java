@@ -40,20 +40,16 @@ public class AttractionAdapter extends RecyclerView.Adapter<AttractionAdapter.At
     public void onBindViewHolder(@NonNull AttractionViewHolder holder, int position) {
         Attraction attraction = attractionList.get(position);
         
-        holder.attractionNameTextView.setText(attraction.getName());
-        holder.attractionCategoryTextView.setText(attraction.getCategory());
-        holder.attractionDistanceTextView.setText(attraction.getDistance() + " km away");
-
-        if (attraction.isRecommended()) {
-            holder.recommendedTextView.setVisibility(View.VISIBLE);
-        }
+        holder.attractionNameTextView.setText(attraction.getTitle());
+        holder.attractionCategoryTextView.setText(attraction.getLocation());
+        holder.attractionDistanceTextView.setText(attraction.getDescription());
+        holder.recommendedTextView.setVisibility(View.GONE); // No isRecommended field anymore
 
         // Load image using Glide
-        if (attraction.getImageUrl() != null && !attraction.getImageUrl().isEmpty()) {
+        if (attraction.getImageURL() != null && !attraction.getImageURL().isEmpty()) {
             Glide.with(context)
-                .load(attraction.getImageUrl())
+                .load(attraction.getImageURL())
                 .placeholder(R.drawable.placeholder_image)
-//                .error(R.drawable.error_image)
                 .into(holder.attractionImageView);
         } else {
             holder.attractionImageView.setImageResource(R.drawable.placeholder_image);

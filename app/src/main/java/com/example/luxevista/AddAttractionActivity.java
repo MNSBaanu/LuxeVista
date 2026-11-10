@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -28,8 +27,7 @@ import java.util.Map;
 public class AddAttractionActivity extends AppCompatActivity {
     private static final int PICK_IMAGE_REQUEST = 1;
     private ImageView attractionImageView;
-    private EditText nameEditText, categoryEditText, distanceEditText, descriptionEditText;
-    private CheckBox isRecommendedCheckBox;
+    private EditText titleEditText, locationEditText, descriptionEditText, detailsEditText;
     private Button saveButton;
     private Uri imageUri;
     private Attraction existingAttraction;
@@ -40,23 +38,21 @@ public class AddAttractionActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_attraction);
 
         attractionImageView = findViewById(R.id.attractionImageView);
-        nameEditText = findViewById(R.id.nameEditText);
-        categoryEditText = findViewById(R.id.categoryEditText);
-        distanceEditText = findViewById(R.id.distanceEditText);
+        titleEditText = findViewById(R.id.titleEditText);
+        locationEditText = findViewById(R.id.locationEditText);
         descriptionEditText = findViewById(R.id.descriptionEditText);
-        isRecommendedCheckBox = findViewById(R.id.isRecommendedCheckBox);
+        detailsEditText = findViewById(R.id.detailsEditText);
         saveButton = findViewById(R.id.saveButton);
 
         existingAttraction = (Attraction) getIntent().getSerializableExtra("attraction");
         if (existingAttraction != null) {
-            nameEditText.setText(existingAttraction.getName());
-            categoryEditText.setText(existingAttraction.getCategory());
-            distanceEditText.setText(String.valueOf(existingAttraction.getDistance()));
+            titleEditText.setText(existingAttraction.getTitle());
+            locationEditText.setText(existingAttraction.getLocation());
             descriptionEditText.setText(existingAttraction.getDescription());
-            isRecommendedCheckBox.setChecked(existingAttraction.isRecommended());
-            if (existingAttraction.getImageUrl() != null && !existingAttraction.getImageUrl().isEmpty()) {
+            detailsEditText.setText(existingAttraction.getDetails());
+            if (existingAttraction.getImageURL() != null && !existingAttraction.getImageURL().isEmpty()) {
                 Glide.with(this)
-                    .load(existingAttraction.getImageUrl())
+                    .load(existingAttraction.getImageURL())
                     .placeholder(R.drawable.placeholder_image)
                     .into(attractionImageView);
             }
@@ -83,29 +79,29 @@ public class AddAttractionActivity extends AppCompatActivity {
     }
 
     private void saveAttraction() {
-        String name = nameEditText.getText().toString().trim();
-        String category = categoryEditText.getText().toString().trim();
-        String distanceStr = distanceEditText.getText().toString().trim();
+        String title = titleEditText.getText().toString().trim();
+        String location = locationEditText.getText().toString().trim();
         String description = descriptionEditText.getText().toString().trim();
-        boolean isRecommended = isRecommendedCheckBox.isChecked();
+        String details = detailsEditText.getText().toString().trim();
 
-        if (name.isEmpty() || category.isEmpty() || distanceStr.isEmpty() || description.isEmpty()) {
+        if (title.isEmpty() || location.isEmpty() || description.isEmpty() || details.isEmpty()) {
             Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        double distance = Double.parseDouble(distanceStr);
         Attraction attraction = new Attraction();
-        attraction.setName(name);
-        attraction.setCategory(category);
-        attraction.setDistance(distance);
+        if (existingAttraction != null && existingAttraction.getAttractionID() != null) {
+            attraction.setAttractionID(existingAttraction.getAttractionID());
+        }
+        attraction.setTitle(title);
+        attraction.setLocation(location);
         attraction.setDescription(description);
-        attraction.setRecommended(isRecommended);
+        attraction.setDetails(details);
 
         if (imageUri != null) {
             uploadImage(attraction);
-        } else if (existingAttraction != null && existingAttraction.getImageUrl() != null) {
-            attraction.setImageUrl(existingAttraction.getImageUrl());
+        } else if (existingAttraction != null && existingAttraction.getImageURL() != null) {
+            attraction.setImageURL(existingAttraction.getImageURL());
             saveAttractionToFirestore(attraction);
         } else {
             Toast.makeText(this, "Please select an image", Toast.LENGTH_SHORT).show();
@@ -123,7 +119,7 @@ public class AddAttractionActivity extends AppCompatActivity {
                 ));
                 Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
                 String uploadedUrl = (String) uploadResult.get("secure_url");
-                attraction.setImageUrl(uploadedUrl);
+                attraction.setImageURL(uploadedUrl);
                 runOnUiThread(() -> saveAttractionToFirestore(attraction));
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show());
@@ -145,8 +141,8 @@ public class AddAttractionActivity extends AppCompatActivity {
 
     private void saveAttractionToFirestore(Attraction attraction) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        if (existingAttraction != null) {
-            db.collection("attractions").document(existingAttraction.getId())
+        if (existingAttraction != null && existingAttraction.getAttractionID() != null) {
+            db.collection("attractions").document(existingAttraction.getAttractionID())
                 .set(attraction)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Attraction saved successfully", Toast.LENGTH_SHORT).show();
@@ -159,6 +155,10 @@ public class AddAttractionActivity extends AppCompatActivity {
             db.collection("attractions")
                 .add(attraction)
                 .addOnSuccessListener(documentReference -> {
+                    // Set the attractionID to the document ID
+                    String newId = documentReference.getId();
+                    attraction.setAttractionID(newId);
+                    documentReference.set(attraction);
                     Toast.makeText(this, "Attraction added successfully", Toast.LENGTH_SHORT).show();
                     finish();
                 })

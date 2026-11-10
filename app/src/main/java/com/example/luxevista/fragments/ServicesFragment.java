@@ -66,6 +66,22 @@ public class ServicesFragment extends Fragment {
                         Service service = snapshot.toObject(Service.class);
                         if (service != null) {
                             service.setId(snapshot.getId());
+                            // Set imageResId based on service category or name (case-insensitive, trimmed)
+                            String category = service.getCategory() != null ? service.getCategory().trim().toLowerCase() : "";
+                            String name = service.getName() != null ? service.getName().trim().toLowerCase() : "";
+                            if (category.contains("laundry") || name.contains("laundry")) {
+                                service.setImageResId(R.drawable.service_laundry);
+                            } else if (category.contains("spa") || name.contains("spa")) {
+                                service.setImageResId(R.drawable.service_spa);
+                            } else if (category.contains("airport") || name.contains("airport")) {
+                                service.setImageResId(R.drawable.service_airportpickup);
+                            } else if (category.contains("breakfast") || name.contains("breakfast")) {
+                                service.setImageResId(R.drawable.service_breakfastbuffet);
+                            } else if (category.contains("cleaning") || name.contains("cleaning")) {
+                                service.setImageResId(R.drawable.service_roomcleaning);
+                            } else {
+                                service.setImageResId(R.drawable.placeholder_image);
+                            }
                             serviceList.add(service);
                         }
                     }
