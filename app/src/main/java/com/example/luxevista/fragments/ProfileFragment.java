@@ -1,7 +1,10 @@
 package com.example.luxevista.fragments;
 
 import com.example.luxevista.CloudinaryUploader;
+import com.example.luxevista.models.Booking;
+import com.example.luxevista.models.BookingStatus;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -44,6 +47,12 @@ public class ProfileFragment extends Fragment {
         logoutButton = view.findViewById(R.id.logoutButton);
 
         currentUser = FirebaseManager.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            // Signed out: go back to the login screen instead of crashing
+            startActivity(new Intent(getActivity(), LoginActivity.class));
+            requireActivity().finish();
+            return view;
+        }
         firestore = FirebaseFirestore.getInstance();
         userDocRef = firestore.collection("users").document(currentUser.getUid());
 
@@ -95,8 +104,8 @@ public class ProfileFragment extends Fragment {
                     for (DocumentSnapshot doc : snapshots.getDocuments()) {
                         total++;
                         String status = doc.getString("status");
-                        if ("confirmed".equalsIgnoreCase(status)) confirmed++;
-                        if ("cancelled".equalsIgnoreCase(status)) cancelled++;
+                        if (BookingStatus.isApproved(status)) confirmed++;
+                        if (Booking.STATUS_CANCELLED.equals(status)) cancelled++;
                     }
 
                     totalTextView.setText("Total Bookings: " + total);
@@ -114,33 +123,24 @@ public class ProfileFragment extends Fragment {
     }
 
     private void uploadToCloudinary(Uri imageUri) {
+        // Grab these now: the fragment may be detached by the time the upload finishes
+        final android.app.Activity activity = getActivity();
+        if (activity == null) return;
+        final Context appContext = activity.getApplicationContext();
+
         new Thread(() -> {
             try {
-                File tempFile = createTempFileFromUri(imageUri);
-                String uploadedUrl = CloudinaryUploader.upload(tempFile);
-
+                String uploadedUrl = CloudinaryUploader.upload(appContext, imageUri);
                 userDocRef.update("imageUrl", uploadedUrl);
-                requireActivity().runOnUiThread(() -> {
+                activity.runOnUiThread(() -> {
+                    if (!isAdded()) return;
                     Glide.with(requireContext()).load(uploadedUrl).into(profileImageView);
-                    Toast.makeText(requireContext(), "Upload successful", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(appContext, "Upload successful", Toast.LENGTH_SHORT).show();
                 });
-
             } catch (Exception e) {
-                requireActivity().runOnUiThread(() ->
-                        Toast.makeText(requireContext(), "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() ->
+                        Toast.makeText(appContext, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
-    }
-
-    private File createTempFileFromUri(Uri uri) throws IOException {
-        InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
-        File tempFile = File.createTempFile("upload", ".jpg", requireContext().getCacheDir());
-        OutputStream outputStream = new FileOutputStream(tempFile);
-        byte[] buffer = new byte[1024];
-        int len;
-        while ((len = inputStream.read(buffer)) > 0) outputStream.write(buffer, 0, len);
-        outputStream.close();
-        inputStream.close();
-        return tempFile;
     }
 }

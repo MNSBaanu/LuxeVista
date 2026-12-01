@@ -39,11 +39,14 @@ public class AdminBookingActivity extends AppCompatActivity {
         bookingsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         bookingsRecyclerView.setAdapter(bookingAdapter);
 
-        // Load bookings from Firebase
-        loadBookings();
-
         // Set up click listeners
         backButton.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadBookings();
     }
 
     private void loadBookings() {

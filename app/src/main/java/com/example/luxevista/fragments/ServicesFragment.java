@@ -14,11 +14,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.luxevista.R;
 import com.example.luxevista.adapters.ServiceAdapter;
 import com.example.luxevista.models.Service;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -31,7 +26,6 @@ public class ServicesFragment extends Fragment {
     private RecyclerView servicesRecyclerView;
     private ServiceAdapter serviceAdapter;
     private List<Service> serviceList;
-    private DatabaseReference servicesRef;
 
     @Nullable
     @Override
@@ -47,9 +41,6 @@ public class ServicesFragment extends Fragment {
         serviceAdapter = new ServiceAdapter(getContext(), serviceList);
         servicesRecyclerView.setAdapter(serviceAdapter);
 
-        // Initialize Firebase
-        servicesRef = FirebaseDatabase.getInstance().getReference().child("Services");
-        
         // Load services from Firebase
         loadServices();
 

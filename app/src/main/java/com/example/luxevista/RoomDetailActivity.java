@@ -123,12 +123,8 @@ public class RoomDetailActivity extends AppCompatActivity {
             }
         });
 
-        // Set image from drawable resource
-        if (room.getImageResId() != 0) {
-            roomImageView.setImageResource(room.getImageResId());
-        } else {
-            roomImageView.setImageResource(R.drawable.placeholder_image);
-        }
+        // Uploaded image first, then the bundled drawable, then a placeholder
+        ImageBinder.bind(this, roomImageView, room.getImageUrl(), room.getImageResId());
     }
 
     private void loadRoomDetails() {

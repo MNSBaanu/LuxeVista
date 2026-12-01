@@ -15,11 +15,6 @@ import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Attraction;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 
 public class AddAttractionActivity extends AppCompatActivity {
     private static final int PICK_IMAGE_REQUEST = 1;
@@ -95,12 +90,14 @@ public class AddAttractionActivity extends AppCompatActivity {
         attraction.setDescription(description);
         attraction.setDetails(details);
 
+        saveButton.setEnabled(false);
         if (imageUri != null) {
             uploadImage(attraction);
         } else if (existingAttraction != null && existingAttraction.getImageURL() != null) {
             attraction.setImageURL(existingAttraction.getImageURL());
             saveAttractionToFirestore(attraction);
         } else {
+            saveButton.setEnabled(true);
             Toast.makeText(this, "Please select an image", Toast.LENGTH_SHORT).show();
         }
     }
@@ -108,26 +105,16 @@ public class AddAttractionActivity extends AppCompatActivity {
     private void uploadImage(Attraction attraction) {
         new Thread(() -> {
             try {
-                File tempFile = createTempFileFromUri(imageUri);
-                String uploadedUrl = CloudinaryUploader.upload(tempFile);
+                String uploadedUrl = CloudinaryUploader.upload(getApplicationContext(), imageUri);
                 attraction.setImageURL(uploadedUrl);
                 runOnUiThread(() -> saveAttractionToFirestore(attraction));
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    saveButton.setEnabled(true);
+                    Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         }).start();
-    }
-
-    private File createTempFileFromUri(Uri uri) throws IOException {
-        InputStream inputStream = getContentResolver().openInputStream(uri);
-        File tempFile = File.createTempFile("upload", ".jpg", getCacheDir());
-        OutputStream outputStream = new FileOutputStream(tempFile);
-        byte[] buffer = new byte[1024];
-        int len;
-        while ((len = inputStream.read(buffer)) > 0) outputStream.write(buffer, 0, len);
-        outputStream.close();
-        inputStream.close();
-        return tempFile;
     }
 
     private void saveAttractionToFirestore(Attraction attraction) {
@@ -140,6 +127,7 @@ public class AddAttractionActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to save attraction", Toast.LENGTH_SHORT).show();
                 });
         } else {
@@ -154,6 +142,7 @@ public class AddAttractionActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to add attraction", Toast.LENGTH_SHORT).show();
                 });
         }

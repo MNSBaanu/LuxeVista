@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.luxevista.ImageBinder;
 import com.example.luxevista.R;
 import com.example.luxevista.RoomDetailActivity;
 import com.example.luxevista.models.Room;
@@ -48,7 +49,9 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
         holder.roomPriceTextView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
 
         // Show availability and occupancy
-        holder.roomAvailabilityTextView.setText(context.getString(R.string.max_guests, room.getMaxOccupancy()));
+        String guests = context.getString(R.string.max_guests, room.getMaxOccupancy());
+        holder.roomAvailabilityTextView.setText(room.isAvailable() ? guests : guests + " \u2022 Booked");
+        holder.roomCardView.setAlpha(room.isAvailable() ? 1f : 0.6f);
 
         if (room.isHasOceanView()) {
             holder.oceanViewTextView.setVisibility(View.VISIBLE);
@@ -56,12 +59,8 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
             holder.oceanViewTextView.setVisibility(View.GONE);
         }
 
-        // Set room image from drawable resource
-        if (room.getImageResId() != 0) {
-            holder.roomImageView.setImageResource(room.getImageResId());
-        } else {
-            holder.roomImageView.setImageResource(R.drawable.placeholder_image);
-        }
+        // Uploaded image first, then the bundled drawable, then a placeholder
+        ImageBinder.bind(context, holder.roomImageView, room.getImageUrl(), room.getImageResId());
 
         holder.roomCardView.setOnClickListener(v -> {
             if (room.getId() == null || room.getId().isEmpty()) {

@@ -17,11 +17,6 @@ import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Room;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.UUID;
 
 public class AddRoomActivity extends AppCompatActivity {
@@ -109,8 +104,19 @@ public class AddRoomActivity extends AppCompatActivity {
             return;
         }
 
-        double price = Double.parseDouble(priceStr);
-        int maxOccupancy = Integer.parseInt(maxOccupancyStr);
+        double price;
+        int maxOccupancy;
+        try {
+            price = Double.parseDouble(priceStr);
+            maxOccupancy = Integer.parseInt(maxOccupancyStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Enter a valid price and number of guests", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (price <= 0 || maxOccupancy <= 0) {
+            Toast.makeText(this, "Price and number of guests must be greater than zero", Toast.LENGTH_SHORT).show();
+            return;
+        }
         Room room = new Room();
         room.setName(name);
         room.setType(type);
@@ -120,12 +126,14 @@ public class AddRoomActivity extends AppCompatActivity {
         room.setHasOceanView(hasOceanView);
         room.setAvailable(isAvailable);
 
+        saveButton.setEnabled(false);
         if (imageUri != null) {
             uploadImage(room);
         } else if (existingRoom != null && existingRoom.getImageUrl() != null) {
             room.setImageUrl(existingRoom.getImageUrl());
             saveRoomToFirebase(room);
         } else {
+            saveButton.setEnabled(true);
             Toast.makeText(this, "Please select an image", Toast.LENGTH_SHORT).show();
         }
     }
@@ -133,26 +141,16 @@ public class AddRoomActivity extends AppCompatActivity {
     private void uploadImage(Room room) {
         new Thread(() -> {
             try {
-                File tempFile = createTempFileFromUri(imageUri);
-                String uploadedUrl = CloudinaryUploader.upload(tempFile);
+                String uploadedUrl = CloudinaryUploader.upload(getApplicationContext(), imageUri);
                 room.setImageUrl(uploadedUrl);
                 runOnUiThread(() -> saveRoomToFirebase(room));
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    saveButton.setEnabled(true);
+                    Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         }).start();
-    }
-
-    private File createTempFileFromUri(Uri uri) throws IOException {
-        InputStream inputStream = getContentResolver().openInputStream(uri);
-        File tempFile = File.createTempFile("upload", ".jpg", getCacheDir());
-        OutputStream outputStream = new FileOutputStream(tempFile);
-        byte[] buffer = new byte[1024];
-        int len;
-        while ((len = inputStream.read(buffer)) > 0) outputStream.write(buffer, 0, len);
-        outputStream.close();
-        inputStream.close();
-        return tempFile;
     }
 
     private void saveRoomToFirebase(Room room) {
@@ -165,6 +163,7 @@ public class AddRoomActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to save room", Toast.LENGTH_SHORT).show();
                 });
         } else {
@@ -175,6 +174,7 @@ public class AddRoomActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to add room", Toast.LENGTH_SHORT).show();
                 });
         }
