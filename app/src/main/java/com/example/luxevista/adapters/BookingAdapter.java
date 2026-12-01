@@ -6,16 +6,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.luxevista.BookingRepository;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Booking;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -50,47 +49,40 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.bookingStatusTextView.setText(booking.getStatus());
         
         // Set status color
-        if (booking.getStatus().equals("confirmed")) {
+        String status = booking.getStatus() != null ? booking.getStatus() : Booking.STATUS_PENDING;
+        holder.bookingStatusTextView.setText(status);
+        if (Booking.STATUS_APPROVED.equals(status) || Booking.STATUS_CONFIRMED.equals(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorConfirmed));
-        } else if (booking.getStatus().equals("pending")) {
+        } else if (Booking.STATUS_PENDING.equals(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorPending));
-        } else if (booking.getStatus().equals("cancelled")) {
+        } else {
+            // cancelled or rejected
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorCancelled));
         }
-        
-        // Set cancel button visibility
-        if (booking.getStatus().equals("confirmed") || booking.getStatus().equals("pending")) {
-            holder.cancelBookingButton.setVisibility(View.VISIBLE);
-        } else {
-            holder.cancelBookingButton.setVisibility(View.GONE);
-        }
-        
-        // Set cancel button click listener
-        holder.cancelBookingButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-                if (booking.getItemType().equals("service")) {
-                    db.collection("services")
-                            .document(booking.getItemId())
-                            .update("isAvailable", true)
-                            .addOnSuccessListener(aVoid -> {
-                                db.collection("bookings")
-                                        .document(booking.getId())
-                                        .delete();
-                            });
-                } else if (booking.getItemType().equals("room")) {
-                    db.collection("rooms")
-                            .document(booking.getItemId())
-                            .update("isAvailable", true)
-                            .addOnSuccessListener(aVoid -> {
-                                db.collection("bookings")
-                                        .document(booking.getId())
-                                        .delete();
-                            });
-                }
-            }
+        // Guests can cancel any booking that is still active
+        boolean cancellable = Booking.STATUS_PENDING.equals(status)
+                || Booking.STATUS_APPROVED.equals(status)
+                || Booking.STATUS_CONFIRMED.equals(status);
+        holder.cancelBookingButton.setVisibility(cancellable ? View.VISIBLE : View.GONE);
+        holder.cancelBookingButton.setEnabled(true);
+
+        // Cancelling keeps the booking as history, and frees the room/service atomically
+        holder.cancelBookingButton.setOnClickListener(v -> {
+            holder.cancelBookingButton.setEnabled(false);
+            BookingRepository.updateStatus(booking.getId(), Booking.STATUS_CANCELLED)
+                    .addOnSuccessListener(unused -> {
+                        booking.setStatus(Booking.STATUS_CANCELLED);
+                        int pos = holder.getBindingAdapterPosition();
+                        if (pos != RecyclerView.NO_POSITION) {
+                            notifyItemChanged(pos);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        holder.cancelBookingButton.setEnabled(true);
+                        Toast.makeText(context, "Could not cancel booking: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    });
         });
     }
 

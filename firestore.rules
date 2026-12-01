@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// Firestore security rules for LuxeVista.
+// Deploy with: firebase deploy --only firestore:rules
+//
+// Roles live in users/{uid}.role ("Guest" or "Admin"). The first Admin has to be
+// set by hand in the Firebase console, because nobody can make themselves Admin.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+    }
+
+    // Guests may only flip the availability flag of a room/service (done while booking or cancelling).
+    function onlyAvailabilityChanged(field) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      // Self-registration is always a Guest.
+      allow create: if isOwner(uid) && request.resource.data.role == 'Guest';
+      // Users can edit their profile but never their own role.
+      allow update: if isAdmin()
+        || (isOwner(uid) && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && onlyAvailabilityChanged('isAvailable'));
+    }
+
+    // Service stores its flag as "available" (no @PropertyName on the model).
+    match /services/{serviceId} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && onlyAvailabilityChanged('available'));
+    }
+
+    match /attractions/{attractionId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      // Guests create their own pending bookings only.
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.totalPrice >= 0;
+      // Admin: any change. Guest: cancel their own booking, nothing else.
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.userId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status == 'cancelled');
+      allow delete: if isAdmin();
+    }
+
+    // Everything else is denied by default.
+  }
+}

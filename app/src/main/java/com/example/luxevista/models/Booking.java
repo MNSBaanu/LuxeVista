@@ -4,6 +4,16 @@ import java.io.Serializable;
 import java.util.Date;
 
 public class Booking implements Serializable {
+    public static final String STATUS_PENDING = "pending";
+    public static final String STATUS_APPROVED = "approved";
+    public static final String STATUS_REJECTED = "rejected";
+    public static final String STATUS_CANCELLED = "cancelled";
+    /** Legacy value written by older app versions; treated the same as approved. */
+    public static final String STATUS_CONFIRMED = "confirmed";
+
+    public static final String TYPE_ROOM = "room";
+    public static final String TYPE_SERVICE = "service";
+
     private String id;
     private String userId;
     private String itemId; // Can be roomId or serviceId
