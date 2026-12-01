@@ -16,22 +16,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // If already logged in, route by the role stored in Firestore (same source as LoginActivity)
-        if (FirebaseManager.getInstance().isUserLoggedIn()) {
-            String uid = FirebaseManager.getInstance().getCurrentUserId();
-            FirebaseManager.getInstance().getFirestore()
-                    .collection("users").document(uid)
-                    .get()
-                    .addOnSuccessListener(document -> {
-                        String role = document.getString("role");
-                        Class<?> target = "Admin".equals(role) ? AdminActivity.class : HomeActivity.class;
-                        startActivity(new Intent(MainActivity.this, target));
-                        finish();
-                    })
-                    .addOnFailureListener(e ->
-                            // Could not confirm the role: stay on this screen and let the user log in again
-                            Toast.makeText(MainActivity.this, "Could not load your profile. Please log in.", Toast.LENGTH_SHORT).show());
-        }
+        // Already signed in? Skip this screen and go straight to the right home screen
+        RoleRouter.openHome(this, () ->
+                Toast.makeText(MainActivity.this, "Could not load your profile. Please log in.", Toast.LENGTH_SHORT).show());
 
         Button loginButton = findViewById(R.id.loginButton);
         TextView signUpText = findViewById(R.id.signUpText);

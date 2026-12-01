@@ -16,11 +16,6 @@ import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Service;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 
 public class AddServiceActivity extends AppCompatActivity {
     private static final int PICK_IMAGE_REQUEST = 1;
@@ -94,8 +89,19 @@ public class AddServiceActivity extends AppCompatActivity {
             return;
         }
 
-        double price = Double.parseDouble(priceStr);
-        int duration = Integer.parseInt(durationStr);
+        double price;
+        int duration;
+        try {
+            price = Double.parseDouble(priceStr);
+            duration = Integer.parseInt(durationStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Enter a valid price and duration", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (price <= 0 || duration <= 0) {
+            Toast.makeText(this, "Price and duration must be greater than zero", Toast.LENGTH_SHORT).show();
+            return;
+        }
         Service service = new Service();
         service.setName(name);
         service.setCategory(category);
@@ -104,12 +110,14 @@ public class AddServiceActivity extends AppCompatActivity {
         service.setDescription(description);
         service.setAvailable(isAvailable);
 
+        saveButton.setEnabled(false);
         if (imageUri != null) {
             uploadImage(service);
         } else if (existingService != null && existingService.getImageUrl() != null) {
             service.setImageUrl(existingService.getImageUrl());
             saveServiceToFirestore(service);
         } else {
+            saveButton.setEnabled(true);
             Toast.makeText(this, "Please select an image", Toast.LENGTH_SHORT).show();
         }
     }
@@ -117,26 +125,16 @@ public class AddServiceActivity extends AppCompatActivity {
     private void uploadImage(Service service) {
         new Thread(() -> {
             try {
-                File tempFile = createTempFileFromUri(imageUri);
-                String uploadedUrl = CloudinaryUploader.upload(tempFile);
+                String uploadedUrl = CloudinaryUploader.upload(getApplicationContext(), imageUri);
                 service.setImageUrl(uploadedUrl);
                 runOnUiThread(() -> saveServiceToFirestore(service));
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    saveButton.setEnabled(true);
+                    Toast.makeText(this, "Failed to upload image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
             }
         }).start();
-    }
-
-    private File createTempFileFromUri(Uri uri) throws IOException {
-        InputStream inputStream = getContentResolver().openInputStream(uri);
-        File tempFile = File.createTempFile("upload", ".jpg", getCacheDir());
-        OutputStream outputStream = new FileOutputStream(tempFile);
-        byte[] buffer = new byte[1024];
-        int len;
-        while ((len = inputStream.read(buffer)) > 0) outputStream.write(buffer, 0, len);
-        outputStream.close();
-        inputStream.close();
-        return tempFile;
     }
 
     private void saveServiceToFirestore(Service service) {
@@ -149,6 +147,7 @@ public class AddServiceActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to save service", Toast.LENGTH_SHORT).show();
                 });
         } else {
@@ -159,6 +158,7 @@ public class AddServiceActivity extends AppCompatActivity {
                     finish();
                 })
                 .addOnFailureListener(e -> {
+                    saveButton.setEnabled(true);
                     Toast.makeText(this, "Failed to add service", Toast.LENGTH_SHORT).show();
                 });
         }

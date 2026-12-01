@@ -126,15 +126,20 @@ public class HomeFragment extends Fragment {
     }
 
     private void filterRooms() {
-        String query = searchBar.getText().toString().toLowerCase();
+        String query = searchBar.getText().toString().trim().toLowerCase();
         filteredList.clear();
 
         for (Room room : roomList) {
-            boolean matchesType = selectedType.equals("All") || room.getType().equalsIgnoreCase(selectedType);
+            String type = room.getType() != null ? room.getType() : "";
+            String name = room.getName() != null ? room.getName() : "";
+            String description = room.getDescription() != null ? room.getDescription() : "";
+
+            boolean matchesType = selectedType.equals("All") || type.equalsIgnoreCase(selectedType);
             boolean matchesPrice = selectedMaxPrice == 100000 || room.getPricePerNight() <= selectedMaxPrice;
-            String type = room.getType();
-            String q = query;
-            boolean matchesSearch = type != null && q != null && type.toLowerCase().contains(q.toLowerCase());
+            boolean matchesSearch = query.isEmpty()
+                    || type.toLowerCase().contains(query)
+                    || name.toLowerCase().contains(query)
+                    || description.toLowerCase().contains(query);
 
             if (matchesType && matchesPrice && matchesSearch) {
                 filteredList.add(room);

@@ -14,11 +14,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.luxevista.R;
 import com.example.luxevista.adapters.AttractionAdapter;
 import com.example.luxevista.models.Attraction;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +23,6 @@ public class AttractionsFragment extends Fragment {
     private RecyclerView attractionsRecyclerView;
     private AttractionAdapter attractionAdapter;
     private List<Attraction> attractionList;
-    private DatabaseReference attractionsRef;
 
     @Nullable
     @Override
@@ -58,6 +52,8 @@ public class AttractionsFragment extends Fragment {
                     attractionList.clear();
                     for (com.google.firebase.firestore.DocumentSnapshot doc : queryDocumentSnapshots) {
                         Attraction attraction = doc.toObject(Attraction.class);
+                        if (attraction == null) continue;
+                        attraction.setAttractionID(doc.getId());
                         // Set imageResId based on title or location (case-insensitive, trimmed)
                         String title = attraction.getTitle() != null ? attraction.getTitle().trim().toLowerCase() : "";
                         String location = attraction.getLocation() != null ? attraction.getLocation().trim().toLowerCase() : "";
@@ -79,7 +75,9 @@ public class AttractionsFragment extends Fragment {
                     attractionAdapter.notifyDataSetChanged();
                 })
                 .addOnFailureListener(e -> {
-                    // Handle Firestore read failure
+                    if (isAdded()) {
+                        android.widget.Toast.makeText(requireContext(), "Failed to load attractions", android.widget.Toast.LENGTH_SHORT).show();
+                    }
                 });
     }
 }

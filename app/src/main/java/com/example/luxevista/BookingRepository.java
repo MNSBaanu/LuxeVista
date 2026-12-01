@@ -3,6 +3,7 @@ package com.example.luxevista;
 import androidx.annotation.NonNull;
 
 import com.example.luxevista.models.Booking;
+import com.example.luxevista.models.BookingStatus;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -37,7 +38,23 @@ public final class BookingRepository {
     }
 
     public static boolean isTerminal(String status) {
-        return Booking.STATUS_REJECTED.equals(status) || Booking.STATUS_CANCELLED.equals(status);
+        return BookingStatus.isTerminal(status);
+    }
+
+    /** True if any pending or approved booking still points at this room or service. */
+    public static Task<Boolean> hasActiveBookings(@NonNull String itemId) {
+        return FirebaseFirestore.getInstance()
+                .collection(BOOKINGS)
+                .whereEqualTo("itemId", itemId)
+                .get()
+                .continueWith(task -> {
+                    for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                        if (BookingStatus.isActive(doc.getString("status"))) {
+                            return true;
+                        }
+                    }
+                    return false;
+                });
     }
 
     /**

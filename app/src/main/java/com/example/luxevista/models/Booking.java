@@ -22,7 +22,8 @@ public class Booking implements Serializable {
     private Date startDate;
     private Date endDate;
     private double totalPrice;
-    private String status; // "confirmed", "pending", "cancelled"
+    private String status; // "pending", "approved", "rejected", "cancelled" (legacy: "confirmed")
+    private Date createdAt;
 
     // Required empty constructor for Firebase
     public Booking() {
@@ -39,6 +40,7 @@ public class Booking implements Serializable {
         this.endDate = endDate;
         this.totalPrice = totalPrice;
         this.status = status;
+        this.createdAt = new Date();
     }
 
     public String getId() {
@@ -111,5 +113,13 @@ public class Booking implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
     }
 }

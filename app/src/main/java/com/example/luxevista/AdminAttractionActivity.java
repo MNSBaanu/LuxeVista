@@ -39,13 +39,18 @@ public class AdminAttractionActivity extends AppCompatActivity {
         attractionsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         attractionsRecyclerView.setAdapter(attractionAdapter);
 
-        loadAttractions();
-
         backButton.setOnClickListener(v -> finish());
         addAttractionButton.setOnClickListener(v -> {
             Intent intent = new Intent(AdminAttractionActivity.this, AddAttractionActivity.class);
             startActivity(intent);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Reload so adds, edits and deletes made on other screens show up
+        loadAttractions();
     }
 
     private void loadAttractions() {
@@ -59,7 +64,7 @@ public class AdminAttractionActivity extends AppCompatActivity {
                     attraction.setAttractionID(snapshot.getId());
 
                     // Assign local image based on attraction title
-                    switch (attraction.getTitle()) {
+                    switch (attraction.getTitle() != null ? attraction.getTitle() : "") {
                         case "Infinity Pool":
                             attraction.setImageResId(R.drawable.attraction_infinitypool);
                             break;

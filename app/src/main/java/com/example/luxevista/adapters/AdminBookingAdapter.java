@@ -73,8 +73,8 @@ public class AdminBookingAdapter extends RecyclerView.Adapter<AdminBookingAdapte
         void bind(Booking booking) {
             itemNameTextView.setText(booking.getItemName());
             bookingTypeTextView.setText(booking.getItemType());
-            checkInDateTextView.setText(dateFormat.format(booking.getStartDate()));
-            checkOutDateTextView.setText(dateFormat.format(booking.getEndDate()));
+            checkInDateTextView.setText(booking.getStartDate() == null ? "-" : dateFormat.format(booking.getStartDate()));
+            checkOutDateTextView.setText(booking.getEndDate() == null ? "-" : dateFormat.format(booking.getEndDate()));
             totalPriceTextView.setText("LKR " + booking.getTotalPrice());
             statusTextView.setText(booking.getStatus());
 

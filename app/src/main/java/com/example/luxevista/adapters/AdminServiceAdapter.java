@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.luxevista.BookingRepository;
+import com.example.luxevista.ImageBinder;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Service;
 import com.example.luxevista.AddServiceActivity;
@@ -72,19 +74,7 @@ public class AdminServiceAdapter extends RecyclerView.Adapter<AdminServiceAdapte
             serviceCategoryTextView.setText(service.getCategory());
             servicePriceTextView.setText("LKR " + service.getPrice());
 
-            if (service.getImageResId() != 0) {
-                // Show local drawable image if available
-                serviceImageView.setImageResource(service.getImageResId());
-            } else if (service.getImageUrl() != null && !service.getImageUrl().isEmpty()) {
-                // Otherwise, load from URL
-                Glide.with(context)
-                    .load(service.getImageUrl())
-                    .placeholder(R.drawable.placeholder_image)
-                    .into(serviceImageView);
-            } else {
-                // Fallback to placeholder
-                serviceImageView.setImageResource(R.drawable.placeholder_image);
-            }
+            ImageBinder.bind(context, serviceImageView, service.getImageUrl(), service.getImageResId());
 
             // View service details on image or name click
             View.OnClickListener viewListener = v -> {
@@ -102,10 +92,28 @@ public class AdminServiceAdapter extends RecyclerView.Adapter<AdminServiceAdapte
             });
 
             deleteButton.setOnClickListener(v -> {
-                FirebaseFirestore.getInstance().collection("services").document(service.getId())
+                // Don't strand guests: refuse while pending/approved bookings point at this service
+                BookingRepository.hasActiveBookings(service.getId()).addOnCompleteListener(check -> {
+                    if (!check.isSuccessful()) {
+                        Toast.makeText(context, "Could not check bookings. Try again.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (Boolean.TRUE.equals(check.getResult())) {
+                        Toast.makeText(context, "This service has active bookings. Reject or cancel them first.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    FirebaseFirestore.getInstance().collection("services").document(service.getId())
                         .delete()
-                        .addOnSuccessListener(aVoid -> Toast.makeText(context, "Service deleted successfully", Toast.LENGTH_SHORT).show())
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(context, "Service deleted successfully", Toast.LENGTH_SHORT).show();
+                            int pos = serviceList.indexOf(service);
+                            if (pos >= 0) {
+                                serviceList.remove(pos);
+                                notifyItemRemoved(pos);
+                            }
+                        })
                         .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete service", Toast.LENGTH_SHORT).show());
+                });
             });
         }
     }
