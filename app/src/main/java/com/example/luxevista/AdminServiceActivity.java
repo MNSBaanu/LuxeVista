@@ -39,15 +39,18 @@ public class AdminServiceActivity extends AppCompatActivity {
         servicesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         servicesRecyclerView.setAdapter(serviceAdapter);
 
-        // For demo/testing, load sample services with local images
-        loadDemoServices();
-        // loadServices(); // Uncomment this and comment out loadDemoServices() to use Firebase
-
         backButton.setOnClickListener(v -> finish());
         addServiceButton.setOnClickListener(v -> {
             Intent intent = new Intent(AdminServiceActivity.this, AddServiceActivity.class);
             startActivity(intent);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Reload so adds, edits and deletes made on other screens show up
+        loadServices();
     }
 
     private void loadServices() {
@@ -61,7 +64,7 @@ public class AdminServiceActivity extends AppCompatActivity {
                     service.setId(snapshot.getId());
 
                     // Assign local image based on service name
-                    switch (service.getName()) {
+                    switch (service.getName() != null ? service.getName() : "") {
                         case "Laundry":
                             service.setImageResId(R.drawable.service_laundry);
                             break;
@@ -90,14 +93,4 @@ public class AdminServiceActivity extends AppCompatActivity {
                 Toast.makeText(AdminServiceActivity.this, "Failed to load services", Toast.LENGTH_SHORT).show();
             });
     }
-
-    private void loadDemoServices() {
-        serviceList.clear();
-        serviceList.add(new Service("S002", "Laundry", "Laundry and ironing service.", R.drawable.service_laundry, 1500, "Housekeeping", 180, true));
-        serviceList.add(new Service("S003", "Spa", "Relaxing spa treatments.", R.drawable.service_spa, 5000, "Wellness", 60, true));
-        serviceList.add(new Service("S004", "Airport Pickup", "Pickup and drop from airport.", R.drawable.service_airportpickup, 3000, "Transport", 90, true));
-        serviceList.add(new Service("S005", "Breakfast Buffet", "All-you-can-eat breakfast.", R.drawable.service_breakfastbuffet, 10000, "Dining", 60, true));
-        serviceList.add(new Service("S001", "Room Cleaning", "Daily room cleaning service.", R.drawable.service_roomcleaning, 2000, "Housekeeping", 60, true));
-        serviceAdapter.notifyDataSetChanged();
-    }
-} 
+}

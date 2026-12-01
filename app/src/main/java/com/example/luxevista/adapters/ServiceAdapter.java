@@ -13,6 +13,7 @@ import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.luxevista.ImageBinder;
 import com.example.luxevista.R;
 import com.example.luxevista.ServiceDetailActivity;
 import com.example.luxevista.models.Service;
@@ -45,12 +46,8 @@ public class ServiceAdapter extends RecyclerView.Adapter<ServiceAdapter.ServiceV
         holder.servicePriceTextView.setText("LKR " + service.getPrice());
         holder.serviceDurationTextView.setText(service.getDuration() + " min");
         
-        // Set service image from drawable resource
-        if (service.getImageResId() != 0) {
-            holder.serviceImageView.setImageResource(service.getImageResId());
-        } else {
-            holder.serviceImageView.setImageResource(R.drawable.placeholder_image);
-        }
+        // Uploaded image first, then the bundled drawable, then a placeholder
+        ImageBinder.bind(context, holder.serviceImageView, service.getImageUrl(), service.getImageResId());
         
         // Set click listener
         holder.serviceCardView.setOnClickListener(new View.OnClickListener() {
