@@ -27,13 +27,27 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]);
     }
 
+    // The price of a new booking must match the room/service price stored in Firestore.
+    // Rooms: whole nights (same rounding as the app) x price per night. Services: the fixed price.
+    function priceMatches(booking) {
+      return booking.itemType == 'room'
+        ? (math.floor((booking.endDate.toMillis() - booking.startDate.toMillis()) / 86400000) > 0
+           && booking.totalPrice == math.floor((booking.endDate.toMillis() - booking.startDate.toMillis()) / 86400000)
+              * get(/databases/$(database)/documents/rooms/$(booking.itemId)).data.pricePerNight)
+        : (booking.itemType == 'service'
+           && booking.totalPrice == get(/databases/$(database)/documents/services/$(booking.itemId)).data.price);
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       // Self-registration is always a Guest.
-      allow create: if isOwner(uid) && request.resource.data.role == 'Guest';
-      // Users can edit their profile but never their own role.
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'Guest'
+        && request.resource.data.keys().hasOnly(['email', 'role', 'username']);
+      // Users can edit their display name and photo, never their role.
       allow update: if isAdmin()
-        || (isOwner(uid) && request.resource.data.role == resource.data.role);
+        || (isOwner(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'imageUrl']));
       allow delete: if isAdmin();
     }
 
@@ -61,7 +75,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.totalPrice >= 0;
+        && request.resource.data.keys().hasOnly(['id', 'userId', 'itemId', 'itemType', 'itemName',
+                                                 'startDate', 'endDate', 'totalPrice', 'status', 'createdAt'])
+        && priceMatches(request.resource.data);
       // Admin: any change. Guest: cancel their own booking, nothing else.
       allow update: if isAdmin()
         || (signedIn()
