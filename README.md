@@ -104,6 +104,8 @@ firestore.rules          # Firestore security rules
 
 - `firestore.rules` holds the Firestore rules. Deploy them with `firebase deploy --only firestore:rules`.
 - Roles come from `users/{uid}.role`. The app always registers new users as `Guest`, and the rules stop anyone changing their own role.
+- Rules are tested against the Firebase emulator: `cd firestore-tests && npm ci && npm test` (needs Node and Java). CI runs the same tests.
+- Bookings are only accepted at the room or service price stored in Firestore.
 - To create an admin, open the user's document in the Firebase console and set `role` to exactly `Admin`.
 
 ## Configuration
