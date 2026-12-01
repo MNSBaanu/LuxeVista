@@ -16,8 +16,6 @@ import android.widget.Toast;
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Booking;
 import com.example.luxevista.models.Service;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -201,28 +199,16 @@ public class ServiceDetailActivity extends AppCompatActivity {
                 "pending"
         );
 
-        // Save booking to Firebase
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-        db.collection("bookings")
-                .document(bookingId)
-                .set(booking)
+        // Save the booking and lock the service in one transaction
+        bookNowButton.setEnabled(false);
+        BookingRepository.createBooking(booking)
                 .addOnSuccessListener(unused -> {
-                    // Mark the service as unavailable after successful booking
-                    db.collection("services")
-                            .document(service.getId())
-                            .update("isAvailable", false)
-                            .addOnSuccessListener(unused2 -> {
-                                Toast.makeText(ServiceDetailActivity.this, "Booking successful!", Toast.LENGTH_SHORT).show();
-                                finish();
-                            })
-                            .addOnFailureListener(e -> {
-                                Toast.makeText(ServiceDetailActivity.this, "Service update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                            });
+                    Toast.makeText(ServiceDetailActivity.this, "Booking successful!", Toast.LENGTH_SHORT).show();
+                    finish();
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(ServiceDetailActivity.this, "Booking failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    updateBookButtonState();
                 });
-
     }
 }

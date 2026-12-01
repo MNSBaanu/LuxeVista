@@ -56,7 +56,10 @@ public class BookingsFragment extends Fragment {
                     bookingList.clear();
                     for (DocumentSnapshot snapshot : queryDocumentSnapshots.getDocuments()) {
                         Booking booking = snapshot.toObject(Booking.class);
-                        bookingList.add(booking);
+                        if (booking != null) {
+                            booking.setId(snapshot.getId());
+                            bookingList.add(booking);
+                        }
                     }
                     bookingAdapter.notifyDataSetChanged();
                 })

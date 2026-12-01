@@ -15,7 +15,7 @@ import android.widget.Toast;
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Booking;
 import com.example.luxevista.models.Room;
-import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -73,34 +73,32 @@ public class RoomDetailActivity extends AppCompatActivity {
         // Load room details
         loadRoomDetails();
 
-        if (room.getId() != null && !room.getId().isEmpty()) {
-            FirebaseManager.getInstance().getRoomsReference()
-                    .child(room.getId())
-                    .child("isAvailable")
-                    .get()
-                    .addOnSuccessListener(snapshot -> {
-                        Boolean availability = snapshot.getValue(Boolean.class);
-                        if (availability != null) {
-                            isRoomAvailable = availability;
-                            room.setAvailable(availability); // Update the Room object
-                            if (!isRoomAvailable) {
-                                Toast.makeText(this, "This room is already booked.", Toast.LENGTH_SHORT).show();
-                                bookNowButton.setEnabled(false);
-                            } else {
-                                bookNowButton.setEnabled(true);
-                            }
+        // Start from the room passed in, then refresh from Firestore (where rooms are stored)
+        isRoomAvailable = room.isAvailable();
+        bookNowButton.setEnabled(false);
+        FirebaseManager.getInstance().getFirestore()
+                .collection("rooms")
+                .document(room.getId())
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    if (!snapshot.exists()) {
+                        Toast.makeText(this, "This room no longer exists.", Toast.LENGTH_SHORT).show();
+                        isRoomAvailable = false;
+                    } else {
+                        Boolean availability = snapshot.getBoolean("isAvailable");
+                        isRoomAvailable = Boolean.TRUE.equals(availability);
+                        room.setAvailable(isRoomAvailable);
+                        if (!isRoomAvailable) {
+                            Toast.makeText(this, "This room is already booked.", Toast.LENGTH_SHORT).show();
                         }
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(this, "Error checking availability", Toast.LENGTH_SHORT).show();
-                        // Assume available if check fails (optional)
-                        isRoomAvailable = true;
-                        room.setAvailable(true);
-                    });
-        }else {
-            Toast.makeText(this, "Invalid room ID", Toast.LENGTH_SHORT).show();
-            bookNowButton.setEnabled(false);
-        }
+                    }
+                    updateTotalPrice();
+                })
+                .addOnFailureListener(e -> {
+                    // Fall back to the passed-in value; the booking transaction re-checks anyway
+                    Toast.makeText(this, "Error checking availability", Toast.LENGTH_SHORT).show();
+                    updateTotalPrice();
+                });
 
         // Set up date pickers
         checkInDateTextView.setOnClickListener(new View.OnClickListener() {
@@ -188,7 +186,7 @@ public class RoomDetailActivity extends AppCompatActivity {
             if (diffInDays > 0) {
                 double totalPrice = diffInDays * room.getPricePerNight();
                 totalPriceTextView.setText("LKR " + totalPrice);
-                bookNowButton.setEnabled(true);
+                bookNowButton.setEnabled(isRoomAvailable);
             } else {
                 totalPriceTextView.setText("LKR 0");
                 bookNowButton.setEnabled(false);
@@ -232,25 +230,22 @@ public class RoomDetailActivity extends AppCompatActivity {
                 "pending"
         );
 
-        // Save booking to Firebase
-        FirebaseManager.getInstance().getFirestore()
-                .collection("bookings")
-                .document(bookingId)
-                .set(booking)
+        // Save the booking and lock the room in one transaction
+        bookNowButton.setEnabled(false);
+        BookingRepository.createBooking(booking)
                 .addOnSuccessListener(unused -> {
                     Toast.makeText(RoomDetailActivity.this, "Booking successful!", Toast.LENGTH_SHORT).show();
-
-                    // Mark room as not available in Firestore
-                    FirebaseManager.getInstance().getFirestore()
-                            .collection("rooms")
-                            .document(room.getId())
-                            .update("isAvailable", false);
-
                     finish();
                 })
                 .addOnFailureListener(e -> {
                     Log.e("FirestoreError", "Booking failed: ", e);
                     Toast.makeText(RoomDetailActivity.this, "Booking failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    if (e instanceof FirebaseFirestoreException
+                            && ((FirebaseFirestoreException) e).getCode() != FirebaseFirestoreException.Code.UNAVAILABLE) {
+                        // Someone else got the room (or it was removed): stop offering it
+                        isRoomAvailable = false;
+                    }
+                    updateTotalPrice();
                 });
     }
 }
