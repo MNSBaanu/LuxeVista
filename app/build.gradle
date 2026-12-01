@@ -20,8 +20,8 @@ android {
         def localPropsFile = rootProject.file('local.properties')
         if (localPropsFile.exists()) localPropsFile.withInputStream { localProps.load(it) }
         buildConfigField "String", "CLOUDINARY_CLOUD_NAME", "\"${localProps.getProperty('cloudinary.cloud_name', '')}\""
-        buildConfigField "String", "CLOUDINARY_API_KEY", "\"${localProps.getProperty('cloudinary.api_key', '')}\""
-        buildConfigField "String", "CLOUDINARY_API_SECRET", "\"${localProps.getProperty('cloudinary.api_secret', '')}\""
+        // Only the public cloud name and an unsigned upload preset ship in the app. Never add the API secret here.
+        buildConfigField "String", "CLOUDINARY_UPLOAD_PRESET", "\"${localProps.getProperty('cloudinary.upload_preset', '')}\""
     }
 
     buildFeatures {

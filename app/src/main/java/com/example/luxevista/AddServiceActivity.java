@@ -13,8 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 import com.example.luxevista.models.Service;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -23,7 +21,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Map;
 
 public class AddServiceActivity extends AppCompatActivity {
     private static final int PICK_IMAGE_REQUEST = 1;
@@ -121,13 +118,7 @@ public class AddServiceActivity extends AppCompatActivity {
         new Thread(() -> {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
-                Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
-                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
-                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
-                ));
-                Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
-                String uploadedUrl = (String) uploadResult.get("secure_url");
+                String uploadedUrl = CloudinaryUploader.upload(tempFile);
                 service.setImageUrl(uploadedUrl);
                 runOnUiThread(() -> saveServiceToFirestore(service));
             } catch (Exception e) {
