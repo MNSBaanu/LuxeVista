@@ -70,7 +70,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             BookingRepository.updateStatus(booking.getId(), Booking.STATUS_CANCELLED)
                     .addOnSuccessListener(unused -> {
                         booking.setStatus(Booking.STATUS_CANCELLED);
-                        int pos = holder.getBindingAdapterPosition();
+                        int pos = holder.getAdapterPosition();
                         if (pos != RecyclerView.NO_POSITION) {
                             notifyItemChanged(pos);
                         }
