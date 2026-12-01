@@ -34,6 +34,11 @@
         <activity android:name=".AdminServiceActivity" android:theme="@style/Theme.Luxevista.Admin" />
         <activity android:name=".AdminAttractionActivity" android:theme="@style/Theme.Luxevista.Admin" />
         <activity android:name=".AdminBookingActivity" android:theme="@style/Theme.Luxevista.Admin" />
+        <activity android:name=".AdminGuestActivity" android:theme="@style/Theme.Luxevista.Admin" />
+        <activity android:name=".ReportsActivity" android:theme="@style/Theme.Luxevista.Admin" />
+        <activity android:name=".AnalyticsActivity" android:theme="@style/Theme.Luxevista.Admin" />
+        <activity android:name=".StatsActivity" android:theme="@style/Theme.Luxevista.Admin" />
+        <activity android:name=".SettingsActivity" android:theme="@style/Theme.Luxevista.Admin" />
         <activity android:name=".AddRoomActivity" />
         <activity android:name=".AddServiceActivity" />
         <activity android:name=".AddAttractionActivity" />

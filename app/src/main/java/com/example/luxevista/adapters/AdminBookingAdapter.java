@@ -79,7 +79,7 @@ public class AdminBookingAdapter extends RecyclerView.Adapter<AdminBookingAdapte
             statusTextView.setText(booking.getStatus());
 
             // Show/hide buttons based on current status
-            if (booking.getStatus().equals("pending")) {
+            if (Booking.STATUS_PENDING.equals(booking.getStatus())) {
                 approveButton.setVisibility(View.VISIBLE);
                 rejectButton.setVisibility(View.VISIBLE);
                 statusTextView.setVisibility(View.GONE);
@@ -90,11 +90,11 @@ public class AdminBookingAdapter extends RecyclerView.Adapter<AdminBookingAdapte
             }
 
             approveButton.setOnClickListener(v -> {
-                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), "approved");
+                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), Booking.STATUS_APPROVED);
             });
 
             rejectButton.setOnClickListener(v -> {
-                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), "rejected");
+                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), Booking.STATUS_REJECTED);
             });
         }
     }
