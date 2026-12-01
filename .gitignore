@@ -17,3 +17,5 @@ local.properties
 
 # Android Studio project files
 /.idea/
+firestore-debug.log
+ui-debug.log
