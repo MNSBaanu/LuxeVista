@@ -38,41 +38,25 @@ LuxeVista is a full-featured hotel management system that provides:
 - **Build System**: Gradle 8.9.1
 - **Backend**: Firebase
   - Firebase Authentication
-  - Firebase Firestore
-  - Firebase Realtime Database
-  - Firebase Storage
+  - Cloud Firestore (all app data)
 - **Image Loading**: Glide 4.16.0
-- **Cloud Storage**: Cloudinary 2.3.1
-- **Networking**: OkHttp 4.9.3
+- **Image uploads**: Cloudinary 2.3.1 (unsigned upload preset)
 
 ## Project Structure
 
 ```
 app/src/main/java/com/example/luxevista/
-├── activities/          # Main app activities
-│   ├── MainActivity.java
-│   ├── LoginActivity.java
-│   ├── RegisterActivity.java
-│   ├── HomeActivity.java
-│   ├── AdminActivity.java
-│   └── ...
-├── fragments/          # UI fragments
-│   ├── HomeFragment.java
-│   ├── BookingsFragment.java
-│   ├── AttractionsFragment.java
-│   ├── ServicesFragment.java
-│   └── ProfileFragment.java
-├── adapters/           # RecyclerView adapters
-│   ├── RoomAdapter.java
-│   ├── BookingAdapter.java
-│   ├── AttractionAdapter.java
-│   └── ServiceAdapter.java
-├── models/             # Data models
-│   ├── Room.java
-│   ├── Booking.java
-│   ├── Attraction.java
-│   └── Service.java
-└── FirebaseManager.java # Firebase operations handler
+├── *Activity.java       # Screens: login/register, guest detail screens, admin screens
+├── BookingRepository    # Transactional booking create/status changes
+├── RoleRouter           # Sends a signed-in user to the admin or guest home
+├── CloudinaryUploader   # Unsigned image upload
+├── ImageBinder          # Uploaded image, then bundled drawable, then placeholder
+├── FirebaseManager      # Auth and Firestore access
+├── fragments/           # Guest tabs: Home, Bookings, Attractions, Services, Profile
+├── adapters/            # RecyclerView adapters
+└── models/              # Room, Service, Attraction, Booking, BookingStatus, BookingSummary
+firestore.rules          # Firestore security rules
+.github/workflows/       # CI: assembleDebug + unit tests
 ```
 
 ## Prerequisites
@@ -95,7 +79,7 @@ app/src/main/java/com/example/luxevista/
    - Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
    - Add an Android app to your Firebase project
    - Download `google-services.json` and place it in the `app/` directory
-   - Enable Firebase Authentication, Firestore, Realtime Database, and Storage
+   - Enable Firebase Authentication (email/password) and Cloud Firestore
 
 3. **Cloudinary Setup** (Optional)
    - Create a Cloudinary account, then add an **unsigned upload preset** (Settings > Upload). Limit it to image formats, a maximum file size and a fixed folder.
@@ -126,10 +110,8 @@ app/src/main/java/com/example/luxevista/
 
 ### Firebase Setup
 Ensure your `google-services.json` is properly configured with:
-- Authentication providers enabled
-- Firestore database created
-- Storage bucket configured
-- Realtime Database initialized
+- Email/password sign-in enabled
+- Firestore database created, with `firestore.rules` deployed
 
 ### Permissions
 The app requires the following permissions:
@@ -158,10 +140,9 @@ The app requires the following permissions:
 
 Key dependencies include:
 - AndroidX AppCompat, Material Design, ConstraintLayout
-- Firebase BOM 33.12.0
+- Firebase BOM 33.12.0 (Auth, Firestore)
 - Glide for image loading
 - Cloudinary for cloud image management
-- OkHttp for networking
 
 See `app/build.gradle` for complete dependency list.
 

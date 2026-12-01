@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.luxevista.BookingRepository;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Booking;
+import com.example.luxevista.models.BookingStatus;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -44,16 +45,14 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         
         holder.bookingItemNameTextView.setText(booking.getItemName());
         holder.bookingItemTypeTextView.setText(booking.getItemType());
-        holder.bookingDateTextView.setText(dateFormat.format(booking.getStartDate()) +  " - " + dateFormat.format(booking.getEndDate()));
+        holder.bookingDateTextView.setText(formatDate(booking.getStartDate()) + " - " + formatDate(booking.getEndDate()));
         holder.bookingPriceTextView.setText("LKR " + booking.getTotalPrice());
-        holder.bookingStatusTextView.setText(booking.getStatus());
-        
         // Set status color
         String status = booking.getStatus() != null ? booking.getStatus() : Booking.STATUS_PENDING;
         holder.bookingStatusTextView.setText(status);
-        if (Booking.STATUS_APPROVED.equals(status) || Booking.STATUS_CONFIRMED.equals(status)) {
+        if (BookingStatus.isApproved(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorConfirmed));
-        } else if (Booking.STATUS_PENDING.equals(status)) {
+        } else if (BookingStatus.isPending(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorPending));
         } else {
             // cancelled or rejected
@@ -61,9 +60,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
 
         // Guests can cancel any booking that is still active
-        boolean cancellable = Booking.STATUS_PENDING.equals(status)
-                || Booking.STATUS_APPROVED.equals(status)
-                || Booking.STATUS_CONFIRMED.equals(status);
+        boolean cancellable = BookingStatus.isCancellable(status);
         holder.cancelBookingButton.setVisibility(cancellable ? View.VISIBLE : View.GONE);
         holder.cancelBookingButton.setEnabled(true);
 
@@ -84,6 +81,10 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
                                 Toast.LENGTH_SHORT).show();
                     });
         });
+    }
+
+    private String formatDate(java.util.Date date) {
+        return date == null ? "-" : dateFormat.format(date);
     }
 
     @Override

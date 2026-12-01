@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.luxevista.ImageBinder;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Attraction;
 import com.example.luxevista.AddAttractionActivity;
@@ -71,16 +72,7 @@ public class AdminAttractionAdapter extends RecyclerView.Adapter<AdminAttraction
             attractionLocationTextView.setText(attraction.getLocation());
             attractionDescriptionTextView.setText(attraction.getDescription());
 
-            if (attraction.getImageResId() != 0) {
-                attractionImageView.setImageResource(attraction.getImageResId());
-            } else if (attraction.getImageURL() != null && !attraction.getImageURL().isEmpty()) {
-                Glide.with(context)
-                    .load(attraction.getImageURL())
-                    .placeholder(R.drawable.placeholder_image)
-                    .into(attractionImageView);
-            } else {
-                attractionImageView.setImageResource(R.drawable.placeholder_image);
-            }
+            ImageBinder.bind(context, attractionImageView, attraction.getImageURL(), attraction.getImageResId());
 
             editButton.setOnClickListener(v -> {
                 Intent intent = new Intent(context, AddAttractionActivity.class);
@@ -91,7 +83,14 @@ public class AdminAttractionAdapter extends RecyclerView.Adapter<AdminAttraction
             deleteButton.setOnClickListener(v -> {
                 FirebaseFirestore.getInstance().collection("attractions").document(attraction.getAttractionID())
                         .delete()
-                        .addOnSuccessListener(aVoid -> Toast.makeText(context, "Attraction deleted successfully", Toast.LENGTH_SHORT).show())
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(context, "Attraction deleted successfully", Toast.LENGTH_SHORT).show();
+                            int pos = attractionList.indexOf(attraction);
+                            if (pos >= 0) {
+                                attractionList.remove(pos);
+                                notifyItemRemoved(pos);
+                            }
+                        })
                         .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete attraction", Toast.LENGTH_SHORT).show());
             });
         }

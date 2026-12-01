@@ -17,5 +17,6 @@ public class ManagementItem {
     public String getTitle() { return title; }
     public int getIconRes() { return iconRes; }
     public String getSubtitle() { return subtitle; }
+    public void setSubtitle(String subtitle) { this.subtitle = subtitle; }
     public Class<?> getTargetActivity() { return targetActivity; }
 } 

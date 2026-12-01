@@ -14,6 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.luxevista.FirebaseManager;
+import com.example.luxevista.BookingRepository;
+import com.example.luxevista.ImageBinder;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Room;
 import com.example.luxevista.AddRoomActivity;
@@ -73,19 +75,7 @@ public class AdminRoomAdapter extends RecyclerView.Adapter<AdminRoomAdapter.Room
             roomTypeTextView.setText(room.getType());
             roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
 
-            if (room.getImageResId() != 0) {
-                // Show local drawable image if available
-                roomImageView.setImageResource(room.getImageResId());
-            } else if (room.getImageUrl() != null && !room.getImageUrl().isEmpty()) {
-                // Otherwise, load from URL
-                Glide.with(context)
-                    .load(room.getImageUrl())
-                    .placeholder(R.drawable.placeholder_image)
-                    .into(roomImageView);
-            } else {
-                // Fallback to placeholder
-                roomImageView.setImageResource(R.drawable.placeholder_image);
-            }
+            ImageBinder.bind(context, roomImageView, room.getImageUrl(), room.getImageResId());
 
             editButton.setOnClickListener(v -> {
                 Intent intent = new Intent(context, AddRoomActivity.class);
@@ -94,12 +84,30 @@ public class AdminRoomAdapter extends RecyclerView.Adapter<AdminRoomAdapter.Room
             });
 
             deleteButton.setOnClickListener(v -> {
-                FirebaseFirestore.getInstance()
-                    .collection("rooms")
-                    .document(room.getId())
-                    .delete()
-                    .addOnSuccessListener(aVoid -> Toast.makeText(context, "Room deleted successfully", Toast.LENGTH_SHORT).show())
-                    .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete room", Toast.LENGTH_SHORT).show());
+                // Don't strand guests: refuse while pending/approved bookings point at this room
+                BookingRepository.hasActiveBookings(room.getId()).addOnCompleteListener(check -> {
+                    if (!check.isSuccessful()) {
+                        Toast.makeText(context, "Could not check bookings. Try again.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (Boolean.TRUE.equals(check.getResult())) {
+                        Toast.makeText(context, "This room has active bookings. Reject or cancel them first.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    FirebaseFirestore.getInstance()
+                        .collection("rooms")
+                        .document(room.getId())
+                        .delete()
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(context, "Room deleted successfully", Toast.LENGTH_SHORT).show();
+                            int pos = roomList.indexOf(room);
+                            if (pos >= 0) {
+                                roomList.remove(pos);
+                                notifyItemRemoved(pos);
+                            }
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(context, "Failed to delete room", Toast.LENGTH_SHORT).show());
+                });
             });
         }
     }
