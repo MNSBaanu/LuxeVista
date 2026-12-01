@@ -1,6 +1,6 @@
 package com.example.luxevista.fragments;
 
-import com.example.luxevista.BuildConfig;
+import com.example.luxevista.CloudinaryUploader;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -11,8 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 import com.example.luxevista.FirebaseManager;
 import com.example.luxevista.LoginActivity;
 import com.example.luxevista.R;
@@ -119,14 +117,7 @@ public class ProfileFragment extends Fragment {
         new Thread(() -> {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
-                Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
-                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
-                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
-                ));
-
-                Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
-                String uploadedUrl = (String) uploadResult.get("secure_url");
+                String uploadedUrl = CloudinaryUploader.upload(tempFile);
 
                 userDocRef.update("imageUrl", uploadedUrl);
                 requireActivity().runOnUiThread(() -> {

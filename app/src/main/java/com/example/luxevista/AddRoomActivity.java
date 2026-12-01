@@ -16,15 +16,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Room;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Map;
 import java.util.UUID;
 
 public class AddRoomActivity extends AppCompatActivity {
@@ -137,13 +134,7 @@ public class AddRoomActivity extends AppCompatActivity {
         new Thread(() -> {
             try {
                 File tempFile = createTempFileFromUri(imageUri);
-                Cloudinary cloudinary = new Cloudinary(ObjectUtils.asMap(
-                        "cloud_name", BuildConfig.CLOUDINARY_CLOUD_NAME,
-                        "api_key", BuildConfig.CLOUDINARY_API_KEY,
-                        "api_secret", BuildConfig.CLOUDINARY_API_SECRET
-                ));
-                Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
-                String uploadedUrl = (String) uploadResult.get("secure_url");
+                String uploadedUrl = CloudinaryUploader.upload(tempFile);
                 room.setImageUrl(uploadedUrl);
                 runOnUiThread(() -> saveRoomToFirebase(room));
             } catch (Exception e) {

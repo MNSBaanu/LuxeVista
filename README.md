@@ -1,4 +1,4 @@
-﻿# LuxeVista
+# LuxeVista
 
 A comprehensive Android hotel management application built with Java and Firebase, designed for both guests and administrators to manage hotel operations seamlessly.
 
@@ -98,8 +98,13 @@ app/src/main/java/com/example/luxevista/
    - Enable Firebase Authentication, Firestore, Realtime Database, and Storage
 
 3. **Cloudinary Setup** (Optional)
-   - Create a Cloudinary account for image management
-   - Configure Cloudinary credentials in your app
+   - Create a Cloudinary account, then add an **unsigned upload preset** (Settings > Upload). Limit it to image formats, a maximum file size and a fixed folder.
+   - Add these to `local.properties` (it is git-ignored):
+     ```properties
+     cloudinary.cloud_name=your_cloud_name
+     cloudinary.upload_preset=your_unsigned_preset
+     ```
+   - Never put the Cloudinary API key or secret in the app. Anything compiled into the APK can be extracted.
 
 4. **Build the project**
    ```bash
@@ -110,6 +115,12 @@ app/src/main/java/com/example/luxevista/
    - Open the project in Android Studio
    - Connect an Android device or start an emulator
    - Click Run or use `./gradlew installDebug`
+
+## Security rules and admin accounts
+
+- `firestore.rules` holds the Firestore rules. Deploy them with `firebase deploy --only firestore:rules`.
+- Roles come from `users/{uid}.role`. The app always registers new users as `Guest`, and the rules stop anyone changing their own role.
+- To create an admin, open the user's document in the Firebase console and set `role` to exactly `Admin`.
 
 ## Configuration
 

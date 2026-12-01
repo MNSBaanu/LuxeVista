@@ -65,16 +65,14 @@ public class AdminBookingActivity extends AppCompatActivity {
     }
 
     public void updateBookingStatus(String bookingId, String status) {
-        FirebaseFirestore.getInstance()
-                .collection("bookings")
-                .document(bookingId)
-                .update("status", status)
+        // Rejecting also frees the room/service, in the same transaction
+        BookingRepository.updateStatus(bookingId, status)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Booking " + status + " successfully", Toast.LENGTH_SHORT).show();
                     loadBookings();
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to update booking status", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Failed to update booking status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
-} 
+}

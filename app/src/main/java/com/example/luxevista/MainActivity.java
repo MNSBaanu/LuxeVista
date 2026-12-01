@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -15,15 +16,21 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Check if user is already logged in
+        // If already logged in, route by the role stored in Firestore (same source as LoginActivity)
         if (FirebaseManager.getInstance().isUserLoggedIn()) {
-            String email = FirebaseManager.getInstance().getCurrentUser().getEmail();
-            if (email != null && email.equalsIgnoreCase("admin@gmail.com")) {
-                startActivity(new Intent(MainActivity.this, AdminActivity.class));
-            } else {
-                startActivity(new Intent(MainActivity.this, HomeActivity.class));
-            }
-            finish();
+            String uid = FirebaseManager.getInstance().getCurrentUserId();
+            FirebaseManager.getInstance().getFirestore()
+                    .collection("users").document(uid)
+                    .get()
+                    .addOnSuccessListener(document -> {
+                        String role = document.getString("role");
+                        Class<?> target = "Admin".equals(role) ? AdminActivity.class : HomeActivity.class;
+                        startActivity(new Intent(MainActivity.this, target));
+                        finish();
+                    })
+                    .addOnFailureListener(e ->
+                            // Could not confirm the role: stay on this screen and let the user log in again
+                            Toast.makeText(MainActivity.this, "Could not load your profile. Please log in.", Toast.LENGTH_SHORT).show());
         }
 
         Button loginButton = findViewById(R.id.loginButton);
