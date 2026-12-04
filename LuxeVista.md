@@ -5,7 +5,7 @@ tags: [android, java, firebase, project]
 status: active
 version: 1.0
 created: 2025-07-03
-updated: 2026-12-04
+updated: 2026-12-05
 repo: https://github.com/MNSBaanu/LuxeVista
 author: MNS Baanu
 ---
@@ -67,3 +67,4 @@ author: MNS Baanu
 - 2026-12-04: Rules tie availability to bookings via `heldBy`; admin check-out status `completed`; admin edits merge instead of overwrite.
 - 2026-12-04: Medium audit fixes: profile listener cleanup, register rollback, login via RoleRouter, held items stay unavailable on edit, rules check booking dates and item name.
 - 2026-12-04: PR #5 merged. Low audit fixes: R8 + signing, images resized before upload, LKR formatting, sorted admin lists, untrimmed passwords, password reset, Activity Result API.
+- 2026-12-05: Dark luxury UI refresh (onyx + gold palette, Material3 dark themes for guest and admin, serif headings, recoloured drawables/icons) on branch `feat/dark-luxury-ui`.

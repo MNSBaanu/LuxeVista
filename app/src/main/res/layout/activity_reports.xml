@@ -21,6 +21,7 @@
         android:layout_marginBottom="16dp"
         android:text="Reports"
         android:textColor="@color/colorPrimary"
+        android:fontFamily="serif"
         android:textSize="24sp"
         android:textStyle="bold" />
 

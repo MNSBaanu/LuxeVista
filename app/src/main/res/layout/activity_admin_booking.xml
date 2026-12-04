@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/white">
+    android:background="@color/surface">
 
     <!-- Header -->
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_height="24dp"
             android:contentDescription="@string/todo"
             android:src="@drawable/ic_back"
-            app:tint="@color/black" />
+            app:tint="@color/textPrimary" />
 
         <TextView
             android:layout_width="0dp"
@@ -30,7 +30,7 @@
             android:textSize="20sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:textColor="@color/black"/>
+            android:textColor="@color/textPrimary"/>
 
         <Space
             android:layout_width="24dp"

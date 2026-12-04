@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:background="@color/white"
+    android:background="@color/surface"
     android:padding="16dp"
     android:layout_marginBottom="8dp">
 
@@ -27,14 +27,14 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/black"/>
+            android:textColor="@color/textPrimary"/>
 
         <TextView
             android:id="@+id/attractionCategoryTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/textSecondary"
             android:layout_marginTop="4dp"/>
 
         <TextView
@@ -42,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/textSecondary"
             android:layout_marginTop="4dp"/>
     </LinearLayout>
 
@@ -65,6 +65,6 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_delete"
-            android:tint="@android:color/holo_red_dark" />
+            android:tint="@color/colorCancelled" />
     </LinearLayout>
 </LinearLayout> 

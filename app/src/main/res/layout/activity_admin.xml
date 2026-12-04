@@ -4,14 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA">
+    android:background="@color/colorBackground">
 
     <!-- App Bar Layout -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/surface"
         android:elevation="4dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -21,7 +21,7 @@
             app:title="Admin Dashboard"
             app:titleTextColor="@color/primaryDark"
             app:navigationIcon="@drawable/ic_back"
-            android:background="@android:color/white">
+            android:background="@color/surface">
 
             <ImageView
                 android:id="@+id/notificationIcon"
@@ -146,6 +146,7 @@
                             android:layout_height="wrap_content"
                             android:text="102"
                             android:textColor="@color/primaryDark"
+                            android:fontFamily="serif"
                             android:textSize="22sp"
                             android:textStyle="bold"/>
                     </LinearLayout>
@@ -178,6 +179,7 @@
                             android:layout_height="wrap_content"
                             android:text="24"
                             android:textColor="@color/secondaryDark"
+                            android:fontFamily="serif"
                             android:textSize="22sp"
                             android:textStyle="bold"/>
                     </LinearLayout>
@@ -314,7 +316,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:backgroundTint="@android:color/white"
+        app:backgroundTint="@color/surface"
         app:elevation="8dp">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -333,6 +335,6 @@
         android:layout_margin="16dp"
         android:src="@drawable/ic_add"
         app:backgroundTint="@color/primaryColor"
-        app:tint="@android:color/white"
+        app:tint="@color/onGold"
         app:layout_anchor="@id/bottomAppBar"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout> 
