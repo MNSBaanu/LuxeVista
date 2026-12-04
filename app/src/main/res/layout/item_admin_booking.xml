@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@color/white"
+    android:background="@color/surface"
     android:padding="16dp"
     android:layout_marginBottom="8dp">
 
@@ -14,14 +14,14 @@
         android:layout_height="wrap_content"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="@color/black"/>
+        android:textColor="@color/textPrimary"/>
 
     <TextView
         android:id="@+id/bookingTypeTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="@color/textSecondary"
         android:layout_marginTop="4dp"/>
 
     <LinearLayout
@@ -41,14 +41,14 @@
                 android:layout_height="wrap_content"
                 android:text="Check-in"
                 android:textSize="12sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/textSecondary" />
 
             <TextView
                 android:id="@+id/checkInDateTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="@color/black"/>
+                android:textColor="@color/textPrimary"/>
         </LinearLayout>
 
         <LinearLayout
@@ -62,14 +62,14 @@
                 android:layout_height="wrap_content"
                 android:text="Check-out"
                 android:textSize="12sp"
-                android:textColor="@android:color/darker_gray"/>
+                android:textColor="@color/textSecondary"/>
 
             <TextView
                 android:id="@+id/checkOutDateTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="@color/black"/>
+                android:textColor="@color/textPrimary"/>
         </LinearLayout>
     </LinearLayout>
 
@@ -102,7 +102,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Approve"
-            android:textColor="@color/white"
+            android:textColor="@color/onGold"
             android:background="@drawable/button_background"
             android:layout_marginEnd="4dp"/>
 
@@ -112,7 +112,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Reject"
-            android:textColor="@color/white"
+            android:textColor="@color/onGold"
             android:backgroundTint="@color/colorCancelled"
             android:layout_marginStart="4dp"/>
     </LinearLayout>

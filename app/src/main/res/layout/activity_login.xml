@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="28dp"
-                android:background="@color/white">
+                android:background="@color/surface">
 
                 <TextView
                     android:id="@+id/loginTitleTextView"
@@ -64,7 +64,7 @@
                     android:textColor="@color/teal"
                     android:textSize="32sp"
                     android:textStyle="bold"
-                    android:fontFamily="sans-serif-medium"/>
+                    android:fontFamily="serif"/>
 
                 <TextView
                     android:id="@+id/loginSubtitleTextView"
@@ -130,7 +130,7 @@
                     android:textSize="17sp"
                     android:textStyle="bold"
                     android:backgroundTint="@color/teal"
-                    android:textColor="@color/white"
+                    android:textColor="@color/onGold"
                     app:cornerRadius="29dp"
                     android:elevation="4dp"/>
 

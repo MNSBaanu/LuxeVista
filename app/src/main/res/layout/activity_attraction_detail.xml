@@ -4,7 +4,7 @@
 <!--    xmlns:tools="http://schemas.android.com/tools"-->
 <!--    android:layout_width="match_parent"-->
 <!--    android:layout_height="match_parent"-->
-<!--    android:background="@color/white"-->
+<!--    android:background="@color/surface"-->
 <!--    tools:context=".AttractionDetailActivity">-->
 
 <!--    <ImageView-->
@@ -111,7 +111,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/surface"
     tools:context=".AttractionDetailActivity">
 
     <ImageView
@@ -152,6 +152,7 @@
                 android:layout_height="wrap_content"
                 android:text="Beach Tour"
                 android:textColor="@color/colorPrimary"
+                android:fontFamily="serif"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -220,7 +221,7 @@
                 android:layout_marginTop="24dp"
                 android:background="@drawable/button_background"
                 android:text="View on Map"
-                android:textColor="@color/white"
+                android:textColor="@color/onGold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/attractionDescriptionTextView" />
