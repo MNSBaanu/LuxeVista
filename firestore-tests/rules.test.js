@@ -158,6 +158,16 @@ describe('bookings', () => {
     batch.update(doc(db, 'rooms/room1'), { isAvailable: false, heldBy: 'b-other' });
     await assertFails(batch.commit());
   });
+  it('blocks past dates, end before start, or a fake item name', async () => {
+    const past = new Date(Date.now() - 3 * DAY);
+    await assertFails(book(guest(), bookingData({
+      startDate: Timestamp.fromDate(past), endDate: Timestamp.fromDate(new Date(past.getTime() + 3 * DAY)) })));
+    const svc = { itemId: 'spa1', itemType: 'service', itemName: 'Spa', totalPrice: 5000 };
+    const start = new Date(2030, 0, 10, 9, 30);
+    await assertFails(book(guest(), bookingData({ ...svc,
+      startDate: Timestamp.fromDate(start), endDate: Timestamp.fromDate(start) })));
+    await assertFails(book(guest(), bookingData({ itemName: 'Presidential Suite' })));
+  });
   it('lets guests read only their own bookings', async () => {
     await assertSucceeds(getDoc(doc(guest(), 'bookings/b1')));
     await assertFails(getDoc(doc(guest2(), 'bookings/b1')));

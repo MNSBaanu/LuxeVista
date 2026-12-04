@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Service;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
@@ -141,8 +142,15 @@ public class AddServiceActivity extends AppCompatActivity {
     private void saveServiceToFirestore(Service service) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         if (existingService != null) {
-            db.collection("services").document(existingService.getId())
-                .set(service, SetOptions.merge())
+            DocumentReference ref = db.collection("services").document(existingService.getId());
+            db.runTransaction(transaction -> {
+                // An item held by a booking stays unavailable until that booking ends
+                if (transaction.get(ref).getString("heldBy") != null) {
+                    service.setAvailable(false);
+                }
+                transaction.set(ref, service, SetOptions.merge());
+                return null;
+            })
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Service saved successfully", Toast.LENGTH_SHORT).show();
                     finish();

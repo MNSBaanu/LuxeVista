@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Room;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 
@@ -157,8 +158,15 @@ public class AddRoomActivity extends AppCompatActivity {
     private void saveRoomToFirebase(Room room) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         if (existingRoom != null) {
-            db.collection("rooms").document(existingRoom.getId())
-                .set(room, SetOptions.merge())
+            DocumentReference ref = db.collection("rooms").document(existingRoom.getId());
+            db.runTransaction(transaction -> {
+                // An item held by a booking stays unavailable until that booking ends
+                if (transaction.get(ref).getString("heldBy") != null) {
+                    room.setAvailable(false);
+                }
+                transaction.set(ref, room, SetOptions.merge());
+                return null;
+            })
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Room saved successfully", Toast.LENGTH_SHORT).show();
                     finish();

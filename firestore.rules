@@ -65,6 +65,16 @@ service cloud.firestore {
         && after.get('heldBy', '') == bookingId;
     }
 
+    // Dates must be real: start no earlier than a day ago (the app picks today's date at the
+    // current time of day), end after start. The name must be the item's real name.
+    function detailsMatch(booking) {
+      let coll = booking.itemType == 'room' ? 'rooms' : 'services';
+      return booking.startDate is timestamp && booking.endDate is timestamp
+        && booking.startDate > request.time - duration.value(1, 'd')
+        && booking.endDate > booking.startDate
+        && booking.itemName == get(/databases/$(database)/documents/$(coll)/$(booking.itemId)).data.name;
+    }
+
     // The price of a new booking must match the room/service price stored in Firestore.
     // Rooms: whole nights (same rounding as the app) x price per night. Services: the fixed price.
     function priceMatches(booking) {
@@ -117,6 +127,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['id', 'userId', 'itemId', 'itemType', 'itemName',
                                                  'startDate', 'endDate', 'totalPrice', 'status', 'createdAt'])
         && priceMatches(request.resource.data)
+        && detailsMatch(request.resource.data)
         && locksItem(request.resource.data, bookingId);
       // Admin: any change. Guest: cancel their own booking, nothing else.
       allow update: if isAdmin()

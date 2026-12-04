@@ -32,6 +32,7 @@ public class ProfileFragment extends Fragment {
     private FirebaseUser currentUser;
     private FirebaseFirestore firestore;
     private DocumentReference userDocRef;
+    private ListenerRegistration bookingsListener;
 
     @Nullable
     @Override
@@ -80,6 +81,7 @@ public class ProfileFragment extends Fragment {
         emailTextView.setText(currentUser.getEmail());
 
         userDocRef.get().addOnSuccessListener(documentSnapshot -> {
+            if (!isAdded()) return;
             if (documentSnapshot.exists()) {
                 String username = documentSnapshot.getString("username");
                 String imageUrl = documentSnapshot.getString("imageUrl");
@@ -94,7 +96,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadBookingSummary() {
-        firestore.collection("bookings")
+        bookingsListener = firestore.collection("bookings")
                 .whereEqualTo("userId", currentUser.getUid())
                 .addSnapshotListener((snapshots, error) -> {
                     if (error != null || snapshots == null) return;
@@ -115,6 +117,15 @@ public class ProfileFragment extends Fragment {
     }
 
     @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (bookingsListener != null) {
+            bookingsListener.remove();
+            bookingsListener = null;
+        }
+    }
+
+    @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
@@ -131,12 +142,14 @@ public class ProfileFragment extends Fragment {
         new Thread(() -> {
             try {
                 String uploadedUrl = CloudinaryUploader.upload(appContext, imageUri);
-                userDocRef.update("imageUrl", uploadedUrl);
-                activity.runOnUiThread(() -> {
-                    if (!isAdded()) return;
-                    Glide.with(requireContext()).load(uploadedUrl).into(profileImageView);
-                    Toast.makeText(appContext, "Upload successful", Toast.LENGTH_SHORT).show();
-                });
+                activity.runOnUiThread(() -> userDocRef.update("imageUrl", uploadedUrl)
+                        .addOnSuccessListener(unused -> {
+                            Toast.makeText(appContext, "Upload successful", Toast.LENGTH_SHORT).show();
+                            if (!isAdded()) return;
+                            Glide.with(requireContext()).load(uploadedUrl).into(profileImageView);
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(appContext,
+                                "Could not save your photo: " + e.getMessage(), Toast.LENGTH_LONG).show()));
             } catch (Exception e) {
                 activity.runOnUiThread(() ->
                         Toast.makeText(appContext, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show());

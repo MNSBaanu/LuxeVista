@@ -137,10 +137,13 @@ public class RegisterActivity extends AppCompatActivity {
                                             @Override
                                             public void onComplete(@NonNull Task<Void> task) {
                                                 if (task.isSuccessful()) {
+                                                    mAuth.signOut();
                                                     Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_SHORT).show();
                                                     startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
                                                     finish();
                                                 } else {
+                                                    // Without a profile the account can't log in; remove it so the user can register again
+                                                    user.delete();
                                                     Toast.makeText(RegisterActivity.this, "Failed to save user profile: " + task.getException().getMessage(),
                                                             Toast.LENGTH_SHORT).show();
                                                 }

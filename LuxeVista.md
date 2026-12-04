@@ -52,11 +52,13 @@ author: MNS Baanu
 - [x] Booking create rule doesn't require the item to be available or locked in the same write
 - [x] Approved bookings hold the item forever (admin check-out added)
 - [ ] Availability is one boolean, not date ranges
-- [ ] `RoomDetailActivity` continues after "Room ID is missing" (no `finish()`)
-- [ ] `ProfileFragment` snapshot listener never removed; Glide on detached fragment
-- [ ] Register can leave an Auth user without a Firestore profile
+- [x] `RoomDetailActivity` continues after "Room ID is missing" (no `finish()`)
+- [x] `ProfileFragment` snapshot listener never removed; Glide on detached fragment
+- [x] Register can leave an Auth user without a Firestore profile
+- [x] Admin edits could reopen a held room; login role casing; booking dates/name unchecked
 - [ ] Release build: no R8, `com.example` package id
 
 ## Log
 - 2026-12-04: Deep audit (security rules, booking flow, lifecycle, build). Note created.
 - 2026-12-04: Rules tie availability to bookings via `heldBy`; admin check-out status `completed`; admin edits merge instead of overwrite.
+- 2026-12-04: Medium audit fixes: profile listener cleanup, register rollback, login via RoleRouter, held items stay unavailable on edit, rules check booking dates and item name.

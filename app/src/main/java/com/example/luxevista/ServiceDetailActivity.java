@@ -178,6 +178,10 @@ public class ServiceDetailActivity extends AppCompatActivity {
         calendar.set(Calendar.HOUR_OF_DAY, serviceHour);
         calendar.set(Calendar.MINUTE, serviceMinute);
         Date startDate = calendar.getTime();
+        if (startDate.before(new Date())) {
+            Toast.makeText(this, "Please pick a time in the future", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         // Calculate end date (start date + duration)
         calendar.add(Calendar.MINUTE, service.getDuration());
