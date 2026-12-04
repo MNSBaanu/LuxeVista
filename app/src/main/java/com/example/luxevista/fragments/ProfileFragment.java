@@ -3,13 +3,14 @@ package com.example.luxevista.fragments;
 import com.example.luxevista.CloudinaryUploader;
 import com.example.luxevista.models.Booking;
 import com.example.luxevista.models.BookingStatus;
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -24,7 +25,6 @@ import java.util.*;
 
 public class ProfileFragment extends Fragment {
 
-    private static final int PICK_IMAGE_REQUEST = 100;
     private ImageView profileImageView;
     private TextView usernameTextView, emailTextView, totalTextView, confirmedTextView, cancelledTextView;
     private Button logoutButton;
@@ -32,6 +32,10 @@ public class ProfileFragment extends Fragment {
     private FirebaseUser currentUser;
     private FirebaseFirestore firestore;
     private DocumentReference userDocRef;
+    private final ActivityResultLauncher<String> pickImage =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) uploadToCloudinary(uri);
+            });
     private ListenerRegistration bookingsListener;
 
     @Nullable
@@ -72,9 +76,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void openImagePicker() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        startActivityForResult(Intent.createChooser(intent, "Select Image"), PICK_IMAGE_REQUEST);
+        pickImage.launch("image/*");
     }
 
     private void loadUserData() {
@@ -125,13 +127,6 @@ public class ProfileFragment extends Fragment {
         }
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
-            uploadToCloudinary(data.getData());
-        }
-    }
 
     private void uploadToCloudinary(Uri imageUri) {
         // Grab these now: the fragment may be detached by the time the upload finishes

@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.luxevista.Prices;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Booking;
 import com.example.luxevista.models.BookingStatus;
@@ -76,7 +77,7 @@ public class AdminBookingAdapter extends RecyclerView.Adapter<AdminBookingAdapte
             bookingTypeTextView.setText(booking.getItemType());
             checkInDateTextView.setText(booking.getStartDate() == null ? "-" : dateFormat.format(booking.getStartDate()));
             checkOutDateTextView.setText(booking.getEndDate() == null ? "-" : dateFormat.format(booking.getEndDate()));
-            totalPriceTextView.setText("LKR " + booking.getTotalPrice());
+            totalPriceTextView.setText(Prices.lkr(booking.getTotalPrice()));
             statusTextView.setText(booking.getStatus());
 
             // Pending: approve or reject. Approved: check out, which frees the room/service.

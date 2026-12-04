@@ -13,6 +13,7 @@ import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.luxevista.BookingRepository;
+import com.example.luxevista.Prices;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Booking;
 import com.example.luxevista.models.BookingStatus;
@@ -46,7 +47,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.bookingItemNameTextView.setText(booking.getItemName());
         holder.bookingItemTypeTextView.setText(booking.getItemType());
         holder.bookingDateTextView.setText(formatDate(booking.getStartDate()) + " - " + formatDate(booking.getEndDate()));
-        holder.bookingPriceTextView.setText("LKR " + booking.getTotalPrice());
+        holder.bookingPriceTextView.setText(Prices.lkr(booking.getTotalPrice()));
         // Set status color
         String status = booking.getStatus() != null ? booking.getStatus() : Booking.STATUS_PENDING;
         holder.bookingStatusTextView.setText(status);

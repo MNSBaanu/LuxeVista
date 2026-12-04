@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.luxevista.BookingRepository;
 import com.example.luxevista.ImageBinder;
+import com.example.luxevista.Prices;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Service;
 import com.example.luxevista.AddServiceActivity;
@@ -72,7 +73,7 @@ public class AdminServiceAdapter extends RecyclerView.Adapter<AdminServiceAdapte
         void bind(Service service) {
             serviceNameTextView.setText(service.getName());
             serviceCategoryTextView.setText(service.getCategory());
-            servicePriceTextView.setText("LKR " + service.getPrice());
+            servicePriceTextView.setText(Prices.lkr(service.getPrice()));
 
             ImageBinder.bind(context, serviceImageView, service.getImageUrl(), service.getImageResId());
 
