@@ -20,6 +20,8 @@
         <item name="android:statusBarColor">@color/colorBackground</item>
         <item name="android:navigationBarColor">@color/colorBackground</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- Keep content below the status bar and above the navigation bar on Android 15+ -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
         <item name="materialCardViewStyle">@style/LuxeCard</item>
     </style>
 

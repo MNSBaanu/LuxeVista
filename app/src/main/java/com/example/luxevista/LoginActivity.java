@@ -102,7 +102,9 @@ public class LoginActivity extends AppCompatActivity {
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
                             // Same role check as the splash screen and the security rules
-                            RoleRouter.openHome(LoginActivity.this, () -> {
+                            RoleRouter.openHome(LoginActivity.this,
+                                    () -> Toast.makeText(getApplicationContext(), "Login successful", Toast.LENGTH_SHORT).show(),
+                                    () -> {
                                 mAuth.signOut();
                                 Toast.makeText(LoginActivity.this, "Could not load your profile", Toast.LENGTH_SHORT).show();
                             });
