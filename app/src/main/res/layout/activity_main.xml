@@ -16,7 +16,7 @@
         android:textColor="@color/textPrimary"
         android:textSize="38sp"
         android:textStyle="bold"
-        android:fontFamily="sans-serif"
+        android:fontFamily="@font/inter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

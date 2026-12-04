@@ -21,7 +21,7 @@
         android:layout_marginBottom="16dp"
         android:text="Settings"
         android:textColor="@color/textPrimary"
-        android:fontFamily="sans-serif"
+        android:fontFamily="@font/inter"
         android:textSize="34sp"
         android:textStyle="bold" />
 

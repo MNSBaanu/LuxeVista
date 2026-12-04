@@ -64,7 +64,7 @@
                     android:textColor="@color/teal"
                     android:textSize="32sp"
                     android:textStyle="bold"
-                    android:fontFamily="sans-serif"/>
+                    android:fontFamily="@font/inter"/>
 
                 <TextView
                     android:id="@+id/loginSubtitleTextView"

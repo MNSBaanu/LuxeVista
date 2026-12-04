@@ -9,7 +9,7 @@
         android:layout_height="wrap_content"
         android:text="LUXEVISTA"
         android:textColor="@android:color/white"
-        android:fontFamily="sans-serif"
+        android:fontFamily="@font/inter"
         android:textSize="32sp"
         android:textStyle="bold"
         android:layout_centerInParent="true"/>
