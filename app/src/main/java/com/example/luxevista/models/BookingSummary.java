@@ -12,10 +12,10 @@ public class BookingSummary {
     private int cancelled;
     private double revenue;
 
-    /** Adds one booking. Revenue only counts approved bookings. */
+    /** Adds one booking. Revenue only counts approved bookings (completed ones count as approved). */
     public void add(String status, double totalPrice) {
         total++;
-        if (BookingStatus.isApproved(status)) {
+        if (BookingStatus.isApproved(status) || Booking.STATUS_COMPLETED.equals(status)) {
             approved++;
             revenue += totalPrice;
         } else if (Booking.STATUS_REJECTED.equals(status)) {

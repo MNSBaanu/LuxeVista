@@ -50,7 +50,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         // Set status color
         String status = booking.getStatus() != null ? booking.getStatus() : Booking.STATUS_PENDING;
         holder.bookingStatusTextView.setText(status);
-        if (BookingStatus.isApproved(status)) {
+        if (BookingStatus.isApproved(status) || Booking.STATUS_COMPLETED.equals(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorConfirmed));
         } else if (BookingStatus.isPending(status)) {
             holder.bookingStatusTextView.setTextColor(context.getResources().getColor(R.color.colorPending));
@@ -67,7 +67,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         // Cancelling keeps the booking as history, and frees the room/service atomically
         holder.cancelBookingButton.setOnClickListener(v -> {
             holder.cancelBookingButton.setEnabled(false);
-            BookingRepository.updateStatus(booking.getId(), Booking.STATUS_CANCELLED)
+            BookingRepository.updateStatus(booking.getId(), Booking.STATUS_CANCELLED, false)
                     .addOnSuccessListener(unused -> {
                         booking.setStatus(Booking.STATUS_CANCELLED);
                         int pos = holder.getAdapterPosition();

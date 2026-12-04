@@ -17,9 +17,6 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -28,16 +25,14 @@ public class LoginActivity extends AppCompatActivity {
     private TextView signUpTextView;
     private ImageView backButton;
     private FirebaseAuth mAuth;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize Firebase Auth and Firestore
+        // Initialize Firebase Auth
         mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
 
         // Initialize UI elements
         emailEditText = findViewById(R.id.emailEditText);
@@ -92,51 +87,11 @@ public class LoginActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
-                            FirebaseUser user = mAuth.getCurrentUser();
-                            if (user != null) {
-                                // Fetch user role from Firestore
-                                db.collection("users").document(user.getUid())
-                                        .get()
-                                        .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
-                                            @Override
-                                            public void onComplete(@NonNull Task<DocumentSnapshot> task) {
-                                                if (task.isSuccessful() && task.getResult() != null) {
-                                                    DocumentSnapshot document = task.getResult();
-                                                    if (document.exists()) {
-                                                        String role = document.getString("role");
-                                                        if (role != null) {
-                                                            if ("Admin".equalsIgnoreCase(role)) {
-                                                                Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
-                                                                Intent intent = new Intent(LoginActivity.this, AdminActivity.class);
-                                                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                                                startActivity(intent);
-                                                                finish();
-                                                            } else if ("Guest".equalsIgnoreCase(role)) {
-                                                                Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
-                                                                Toast.makeText(LoginActivity.this, "Redirecting to HomeActivity", Toast.LENGTH_SHORT).show();
-                                                                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                                                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                                                try {
-                                                                    startActivity(intent);
-                                                                } catch (Exception e) {
-                                                                    Toast.makeText(LoginActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                                                }
-                                                                finish();
-                                                            } else {
-                                                                Toast.makeText(LoginActivity.this, "Unknown user role", Toast.LENGTH_SHORT).show();
-                                                            }
-                                                        } else {
-                                                            Toast.makeText(LoginActivity.this, "User role not found", Toast.LENGTH_SHORT).show();
-                                                        }
-                                                    } else {
-                                                        Toast.makeText(LoginActivity.this, "User profile not found", Toast.LENGTH_SHORT).show();
-                                                    }
-                                                } else {
-                                                    Toast.makeText(LoginActivity.this, "Failed to fetch user profile", Toast.LENGTH_SHORT).show();
-                                                }
-                                            }
-                                        });
-                            }
+                            // Same role check as the splash screen and the security rules
+                            RoleRouter.openHome(LoginActivity.this, () -> {
+                                mAuth.signOut();
+                                Toast.makeText(LoginActivity.this, "Could not load your profile", Toast.LENGTH_SHORT).show();
+                            });
                         } else {
                             Toast.makeText(LoginActivity.this, "Authentication failed: " + task.getException().getMessage(), 
                                     Toast.LENGTH_SHORT).show();

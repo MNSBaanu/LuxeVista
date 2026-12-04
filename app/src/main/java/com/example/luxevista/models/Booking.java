@@ -8,6 +8,8 @@ public class Booking implements Serializable {
     public static final String STATUS_APPROVED = "approved";
     public static final String STATUS_REJECTED = "rejected";
     public static final String STATUS_CANCELLED = "cancelled";
+    /** Checked out by an admin: the stay or service is over and the item is free again. */
+    public static final String STATUS_COMPLETED = "completed";
     /** Legacy value written by older app versions; treated the same as approved. */
     public static final String STATUS_CONFIRMED = "confirmed";
 
@@ -22,7 +24,7 @@ public class Booking implements Serializable {
     private Date startDate;
     private Date endDate;
     private double totalPrice;
-    private String status; // "pending", "approved", "rejected", "cancelled" (legacy: "confirmed")
+    private String status; // "pending", "approved", "rejected", "cancelled", "completed" (legacy: "confirmed")
     private Date createdAt;
 
     // Required empty constructor for Firebase

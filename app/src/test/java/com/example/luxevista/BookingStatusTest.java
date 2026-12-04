@@ -13,9 +13,11 @@ import org.junit.Test;
 public class BookingStatusTest {
 
     @Test
-    public void rejectedAndCancelledAreTerminal() {
+    public void rejectedCancelledAndCompletedAreTerminal() {
         assertTrue(BookingStatus.isTerminal(Booking.STATUS_REJECTED));
         assertTrue(BookingStatus.isTerminal(Booking.STATUS_CANCELLED));
+        assertTrue(BookingStatus.isTerminal(Booking.STATUS_COMPLETED));
+        assertFalse(BookingStatus.isCancellable(Booking.STATUS_COMPLETED));
         assertFalse(BookingStatus.isTerminal(Booking.STATUS_PENDING));
         assertFalse(BookingStatus.isTerminal(Booking.STATUS_APPROVED));
         assertFalse(BookingStatus.isTerminal(null));

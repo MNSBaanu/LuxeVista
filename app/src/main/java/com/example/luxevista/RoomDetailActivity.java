@@ -52,6 +52,7 @@ public class RoomDetailActivity extends AppCompatActivity {
         }
         if (room.getId() == null || room.getId().isEmpty()) {
             Toast.makeText(this, "Room ID is missing. Cannot proceed.", Toast.LENGTH_LONG).show();
+            finish();
             return;
         }
 

@@ -1,0 +1,64 @@
+---
+title: LuxeVista
+aliases: [LuxeVista Hotel App]
+tags: [android, java, firebase, project]
+status: active
+version: 1.0
+created: 2025-07-03
+updated: 2026-12-04
+repo: https://github.com/MNSBaanu/LuxeVista
+author: MNS Baanu
+---
+
+> [!summary]
+> Android (Java) hotel app. Guests browse rooms, services and attractions and book rooms/services; admins manage inventory, approve/reject bookings and view guests. Firebase Auth + Firestore, images on Cloudinary.
+
+## Quick links
+- [[README]]
+- `firestore.rules`, `firestore-tests/rules.test.js`
+
+## Tech stack
+- Java 11, Android SDK 35 (minSdk 33), AppCompat/Material, RecyclerView
+- Firebase Auth, Cloud Firestore (BOM 33.12.0)
+- Glide 4.16, Cloudinary Android 2.3.1 (unsigned preset)
+- Node 22 + Firestore emulator for rules tests; GitHub Actions CI
+
+## Commands
+- `./gradlew assembleDebug testDebugUnitTest`
+- `cd firestore-tests && npm ci && npm test`
+- `firebase deploy --only firestore:rules`
+
+## Folder structure
+- `app/src/main/java/com/example/luxevista/` activities, `BookingRepository`, `RoleRouter`, `CloudinaryUploader`
+- `.../adapters`, `.../fragments`, `.../models`
+- `firestore-tests/` rules tests, `.github/workflows/android.yml` CI
+
+## How it works
+- Splash → `RoleRouter` reads `users/{uid}.role` → `AdminActivity` or `HomeActivity`.
+- Booking: `BookingRepository.createBooking` transaction writes the booking and locks the item (availability false, `heldBy` = booking id). Reject, cancel or admin check-out (`completed`) releases it.
+- Rules only let guests lock an item in the same write that creates their booking, and release it in the same write that ends the booking holding it.
+- Rules: admins via `users/{uid}.role == 'Admin'`; guest bookings must be `pending` with a price matching Firestore.
+
+## Data (Firestore)
+- `users` {email, role, username, imageUrl}
+- `rooms` {name, type, pricePerNight, isAvailable, ...}, `services` {price, duration, available, ...}, `attractions`
+- `bookings` {userId, itemId, itemType, itemName, startDate, endDate, totalPrice, status, createdAt}
+
+## Deployment
+- No release signing config; `minifyEnabled false`; applicationId still `com.example.luxevista`.
+
+## Open issues
+- [x] Any signed-in user can flip `isAvailable`/`available` on any room/service (rules)
+- [x] Booking create rule doesn't require the item to be available or locked in the same write
+- [x] Approved bookings hold the item forever (admin check-out added)
+- [ ] Availability is one boolean, not date ranges
+- [x] `RoomDetailActivity` continues after "Room ID is missing" (no `finish()`)
+- [x] `ProfileFragment` snapshot listener never removed; Glide on detached fragment
+- [x] Register can leave an Auth user without a Firestore profile
+- [x] Admin edits could reopen a held room; login role casing; booking dates/name unchecked
+- [ ] Release build: no R8, `com.example` package id
+
+## Log
+- 2026-12-04: Deep audit (security rules, booking flow, lifecycle, build). Note created.
+- 2026-12-04: Rules tie availability to bookings via `heldBy`; admin check-out status `completed`; admin edits merge instead of overwrite.
+- 2026-12-04: Medium audit fixes: profile listener cleanup, register rollback, login via RoleRouter, held items stay unavailable on edit, rules check booking dates and item name.

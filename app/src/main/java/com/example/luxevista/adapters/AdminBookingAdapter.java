@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.luxevista.R;
 import com.example.luxevista.models.Booking;
+import com.example.luxevista.models.BookingStatus;
 import com.example.luxevista.AdminBookingActivity;
 
 import java.text.SimpleDateFormat;
@@ -78,19 +79,17 @@ public class AdminBookingAdapter extends RecyclerView.Adapter<AdminBookingAdapte
             totalPriceTextView.setText("LKR " + booking.getTotalPrice());
             statusTextView.setText(booking.getStatus());
 
-            // Show/hide buttons based on current status
-            if (Booking.STATUS_PENDING.equals(booking.getStatus())) {
-                approveButton.setVisibility(View.VISIBLE);
-                rejectButton.setVisibility(View.VISIBLE);
-                statusTextView.setVisibility(View.GONE);
-            } else {
-                approveButton.setVisibility(View.GONE);
-                rejectButton.setVisibility(View.GONE);
-                statusTextView.setVisibility(View.VISIBLE);
-            }
+            // Pending: approve or reject. Approved: check out, which frees the room/service.
+            boolean pending = Booking.STATUS_PENDING.equals(booking.getStatus());
+            boolean approved = BookingStatus.isApproved(booking.getStatus());
+            approveButton.setVisibility(pending || approved ? View.VISIBLE : View.GONE);
+            approveButton.setText(approved ? "Check out" : "Approve");
+            rejectButton.setVisibility(pending ? View.VISIBLE : View.GONE);
+            statusTextView.setVisibility(pending ? View.GONE : View.VISIBLE);
 
+            String nextStatus = approved ? Booking.STATUS_COMPLETED : Booking.STATUS_APPROVED;
             approveButton.setOnClickListener(v -> {
-                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), Booking.STATUS_APPROVED);
+                ((AdminBookingActivity) context).updateBookingStatus(booking.getId(), nextStatus);
             });
 
             rejectButton.setOnClickListener(v -> {
