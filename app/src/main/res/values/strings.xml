@@ -71,4 +71,5 @@
     <string name="max_guests">Max %1$d Guests</string>
     <string name="missing_room_id">Missing room ID</string>
 
+    <string name="forgot_password">Forgot password?</string>
 </resources>

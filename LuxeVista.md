@@ -45,7 +45,8 @@ author: MNS Baanu
 - `bookings` {userId, itemId, itemType, itemName, startDate, endDate, totalPrice, status, createdAt}
 
 ## Deployment
-- No release signing config; `minifyEnabled false`; applicationId still `com.example.luxevista`.
+- Release: R8 + resource shrinking on (keep rules for Firestore models). Signing from `local.properties` (`release.store_file`, `release.store_password`, `release.key_alias`, `release.key_password`); unsigned if absent. CI builds release too.
+- applicationId still `com.example.luxevista` (Play Store rejects it; changing it needs a new Firebase app registration).
 
 ## Open issues
 - [x] Any signed-in user can flip `isAvailable`/`available` on any room/service (rules)
@@ -56,9 +57,13 @@ author: MNS Baanu
 - [x] `ProfileFragment` snapshot listener never removed; Glide on detached fragment
 - [x] Register can leave an Auth user without a Firestore profile
 - [x] Admin edits could reopen a held room; login role casing; booking dates/name unchecked
-- [ ] Release build: no R8, `com.example` package id
+- [x] Release build: R8 and signing config
+- [ ] `com.example` package id (needs Firebase re-registration)
+- [ ] Restrict Cloudinary unsigned preset and the Firebase API key in their consoles
+- [ ] Email verification; paging for admin lists
 
 ## Log
 - 2026-12-04: Deep audit (security rules, booking flow, lifecycle, build). Note created.
 - 2026-12-04: Rules tie availability to bookings via `heldBy`; admin check-out status `completed`; admin edits merge instead of overwrite.
 - 2026-12-04: Medium audit fixes: profile listener cleanup, register rollback, login via RoleRouter, held items stay unavailable on edit, rules check booking dates and item name.
+- 2026-12-04: PR #5 merged. Low audit fixes: R8 + signing, images resized before upload, LKR formatting, sorted admin lists, untrimmed passwords, password reset, Activity Result API.

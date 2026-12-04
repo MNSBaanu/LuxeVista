@@ -1,6 +1,5 @@
 package com.example.luxevista;
 
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -8,7 +7,8 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
@@ -17,11 +17,17 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 
 public class AddAttractionActivity extends AppCompatActivity {
-    private static final int PICK_IMAGE_REQUEST = 1;
     private ImageView attractionImageView;
     private EditText titleEditText, locationEditText, descriptionEditText, detailsEditText;
     private Button saveButton;
     private Uri imageUri;
+    private final ActivityResultLauncher<String> pickImage =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    imageUri = uri;
+                    attractionImageView.setImageURI(uri);
+                }
+            });
     private Attraction existingAttraction;
 
     @Override
@@ -55,20 +61,9 @@ public class AddAttractionActivity extends AppCompatActivity {
     }
 
     private void openImagePicker() {
-        Intent intent = new Intent();
-        intent.setType("image/*");
-        intent.setAction(Intent.ACTION_GET_CONTENT);
-        startActivityForResult(Intent.createChooser(intent, "Select Picture"), PICK_IMAGE_REQUEST);
+        pickImage.launch("image/*");
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            imageUri = data.getData();
-            attractionImageView.setImageURI(imageUri);
-        }
-    }
 
     private void saveAttraction() {
         String title = titleEditText.getText().toString().trim();

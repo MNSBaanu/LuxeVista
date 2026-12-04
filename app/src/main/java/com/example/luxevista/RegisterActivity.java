@@ -79,8 +79,8 @@ public class RegisterActivity extends AppCompatActivity {
     private void registerUser() {
         final String username = usernameEditText.getText().toString().trim();
         final String email = emailEditText.getText().toString().trim();
-        String password = passwordEditText.getText().toString().trim();
-        String confirmPassword = confirmPasswordEditText.getText().toString().trim();
+        String password = passwordEditText.getText().toString();
+        String confirmPassword = confirmPasswordEditText.getText().toString();
         
         // All users register as Guest by default
         String role = "Guest";

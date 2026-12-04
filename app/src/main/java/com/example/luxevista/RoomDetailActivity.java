@@ -131,7 +131,7 @@ public class RoomDetailActivity extends AppCompatActivity {
     private void loadRoomDetails() {
         roomNameTextView.setText(room.getName());
         roomTypeTextView.setText(room.getType());
-        roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
+        roomPriceTextView.setText(Prices.lkr(room.getPricePerNight()) + " / night");
         roomDescriptionTextView.setText(room.getDescription());
     }
 
@@ -182,7 +182,7 @@ public class RoomDetailActivity extends AppCompatActivity {
 
             if (diffInDays > 0) {
                 double totalPrice = diffInDays * room.getPricePerNight();
-                totalPriceTextView.setText("LKR " + totalPrice);
+                totalPriceTextView.setText(Prices.lkr(totalPrice));
                 bookNowButton.setEnabled(isRoomAvailable);
             } else {
                 totalPriceTextView.setText("LKR 0");

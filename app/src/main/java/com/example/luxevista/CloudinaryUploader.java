@@ -1,6 +1,8 @@
 package com.example.luxevista;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.ImageDecoder;
 import android.net.Uri;
 
 import com.cloudinary.Cloudinary;
@@ -9,7 +11,6 @@ import com.cloudinary.utils.ObjectUtils;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Map;
 
@@ -22,12 +23,15 @@ import java.util.Map;
  */
 public final class CloudinaryUploader {
 
+    private static final int MAX_SIDE = 1600;
+    private static final int JPEG_QUALITY = 85;
+
     private CloudinaryUploader() {
     }
 
     /**
-     * Blocking call: run it off the main thread. Copies the picked image to a temporary file,
-     * uploads it and always deletes the temporary file. Returns the secure URL of the image.
+     * Blocking call: run it off the main thread. Copies the picked image to a temporary file
+     * (resized to at most MAX_SIDE pixels and compressed as JPEG), uploads it and always deletes the temporary file. Returns the secure URL of the image.
      */
     public static String upload(Context context, Uri imageUri) throws Exception {
         File tempFile = copyToTempFile(context, imageUri);
@@ -53,22 +57,26 @@ public final class CloudinaryUploader {
         return (String) result.get("secure_url");
     }
 
+    /** Decodes the picked image, scales its longest side down to MAX_SIDE and saves it as JPEG. */
     private static File copyToTempFile(Context context, Uri uri) throws IOException {
+        ImageDecoder.Source source = ImageDecoder.createSource(context.getContentResolver(), uri);
+        Bitmap bitmap = ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
+            int width = info.getSize().getWidth();
+            int height = info.getSize().getHeight();
+            float scale = Math.min(1f, (float) MAX_SIDE / Math.max(width, height));
+            decoder.setTargetSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+        });
         File tempFile = File.createTempFile("upload", ".jpg", context.getCacheDir());
-        try (InputStream in = context.getContentResolver().openInputStream(uri);
-             OutputStream out = new FileOutputStream(tempFile)) {
-            if (in == null) {
-                throw new IOException("Could not read the selected image.");
-            }
-            byte[] buffer = new byte[8192];
-            int len;
-            while ((len = in.read(buffer)) > 0) {
-                out.write(buffer, 0, len);
+        try (OutputStream out = new FileOutputStream(tempFile)) {
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) {
+                throw new IOException("Could not compress the selected image.");
             }
         } catch (IOException e) {
             //noinspection ResultOfMethodCallIgnored
             tempFile.delete();
             throw e;
+        } finally {
+            bitmap.recycle();
         }
         return tempFile;
     }

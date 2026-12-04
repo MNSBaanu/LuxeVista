@@ -28,9 +28,29 @@ android {
         buildConfig true
     }
 
+    // Release signing comes from local.properties (never commit the keystore or passwords):
+    // release.store_file, release.store_password, release.key_alias, release.key_password
+    def signingProps = new Properties()
+    def signingPropsFile = rootProject.file('local.properties')
+    if (signingPropsFile.exists()) signingPropsFile.withInputStream { signingProps.load(it) }
+    def releaseStoreFile = signingProps.getProperty('release.store_file')
+
+    signingConfigs {
+        if (releaseStoreFile) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword signingProps.getProperty('release.store_password')
+                keyAlias signingProps.getProperty('release.key_alias')
+                keyPassword signingProps.getProperty('release.key_password')
+            }
+        }
+    }
+
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            if (releaseStoreFile) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

@@ -92,13 +92,13 @@ public class ServiceDetailActivity extends AppCompatActivity {
         });
         
         // Set initial total price
-        totalPriceTextView.setText("LKR " + service.getPrice());
+        totalPriceTextView.setText(Prices.lkr(service.getPrice()));
     }
 
     private void loadServiceDetails() {
         serviceNameTextView.setText(service.getName());
         serviceCategoryTextView.setText(service.getCategory());
-        servicePriceTextView.setText("LKR " + service.getPrice());
+        servicePriceTextView.setText(Prices.lkr(service.getPrice()));
         serviceDescriptionTextView.setText(service.getDescription());
 
         // Load image using Glide

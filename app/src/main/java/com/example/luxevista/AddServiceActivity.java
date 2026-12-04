@@ -1,6 +1,5 @@
 package com.example.luxevista;
 
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
@@ -9,7 +8,8 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
@@ -20,12 +20,18 @@ import com.google.firebase.firestore.SetOptions;
 
 
 public class AddServiceActivity extends AppCompatActivity {
-    private static final int PICK_IMAGE_REQUEST = 1;
     private ImageView serviceImageView;
     private EditText nameEditText, categoryEditText, priceEditText, durationEditText, descriptionEditText;
     private CheckBox isAvailableCheckBox;
     private Button saveButton;
     private Uri imageUri;
+    private final ActivityResultLauncher<String> pickImage =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    imageUri = uri;
+                    serviceImageView.setImageURI(uri);
+                }
+            });
     private Service existingService;
 
     @Override
@@ -63,20 +69,9 @@ public class AddServiceActivity extends AppCompatActivity {
     }
 
     private void openImagePicker() {
-        Intent intent = new Intent();
-        intent.setType("image/*");
-        intent.setAction(Intent.ACTION_GET_CONTENT);
-        startActivityForResult(Intent.createChooser(intent, "Select Picture"), PICK_IMAGE_REQUEST);
+        pickImage.launch("image/*");
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            imageUri = data.getData();
-            serviceImageView.setImageURI(imageUri);
-        }
-    }
 
     private void saveService() {
         String name = nameEditText.getText().toString().trim();

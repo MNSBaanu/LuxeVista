@@ -15,6 +15,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class AdminBookingActivity extends AppCompatActivity {
@@ -60,6 +61,9 @@ public class AdminBookingActivity extends AppCompatActivity {
                         booking.setId(document.getId());
                         bookingList.add(booking);
                     }
+                    // Newest first; bookings without a creation time go last
+                    bookingList.sort(Comparator.comparing(Booking::getCreatedAt,
+                            Comparator.nullsLast(Comparator.reverseOrder())));
                     bookingAdapter.notifyDataSetChanged();
                 })
                 .addOnFailureListener(e -> {

@@ -22,7 +22,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEditText, passwordEditText;
     private Button loginButton;
-    private TextView signUpTextView;
+    private TextView signUpTextView, forgotPasswordTextView;
     private ImageView backButton;
     private FirebaseAuth mAuth;
 
@@ -39,6 +39,8 @@ public class LoginActivity extends AppCompatActivity {
         passwordEditText = findViewById(R.id.passwordEditText);
         loginButton = findViewById(R.id.loginButton);
         signUpTextView = findViewById(R.id.signUpTextView);
+        forgotPasswordTextView = findViewById(R.id.forgotPasswordTextView);
+        forgotPasswordTextView.setOnClickListener(v -> sendPasswordReset());
         backButton = findViewById(R.id.backButton);
 
         // Set up back button
@@ -66,9 +68,21 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    private void sendPasswordReset() {
+        String email = emailEditText.getText().toString().trim();
+        if (TextUtils.isEmpty(email)) {
+            emailEditText.setError("Enter your email to reset your password");
+            return;
+        }
+        mAuth.sendPasswordResetEmail(email)
+                .addOnCompleteListener(this, task -> Toast.makeText(this,
+                        "If an account exists for this email, a reset link has been sent.",
+                        Toast.LENGTH_LONG).show());
+    }
+
     private void loginUser() {
         String email = emailEditText.getText().toString().trim();
-        String password = passwordEditText.getText().toString().trim();
+        String password = passwordEditText.getText().toString();
 
         // Validate inputs
         if (TextUtils.isEmpty(email)) {

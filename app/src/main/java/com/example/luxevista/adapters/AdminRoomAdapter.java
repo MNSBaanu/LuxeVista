@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.example.luxevista.FirebaseManager;
 import com.example.luxevista.BookingRepository;
 import com.example.luxevista.ImageBinder;
+import com.example.luxevista.Prices;
 import com.example.luxevista.R;
 import com.example.luxevista.models.Room;
 import com.example.luxevista.AddRoomActivity;
@@ -73,7 +74,7 @@ public class AdminRoomAdapter extends RecyclerView.Adapter<AdminRoomAdapter.Room
         void bind(Room room) {
             roomNameTextView.setText(room.getName());
             roomTypeTextView.setText(room.getType());
-            roomPriceTextView.setText("LKR " + room.getPricePerNight() + " / night");
+            roomPriceTextView.setText(Prices.lkr(room.getPricePerNight()) + " / night");
 
             ImageBinder.bind(context, roomImageView, room.getImageUrl(), room.getImageResId());
 

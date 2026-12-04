@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.luxevista.ImageBinder;
+import com.example.luxevista.Prices;
 import com.example.luxevista.R;
 import com.example.luxevista.ServiceDetailActivity;
 import com.example.luxevista.models.Service;
@@ -43,7 +44,7 @@ public class ServiceAdapter extends RecyclerView.Adapter<ServiceAdapter.ServiceV
         
         holder.serviceNameTextView.setText(service.getName());
         holder.serviceCategoryTextView.setText(service.getCategory());
-        holder.servicePriceTextView.setText("LKR " + service.getPrice());
+        holder.servicePriceTextView.setText(Prices.lkr(service.getPrice()));
         holder.serviceDurationTextView.setText(service.getDuration() + " min");
         
         // Uploaded image first, then the bundled drawable, then a placeholder

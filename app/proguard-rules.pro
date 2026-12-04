@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Firestore maps these classes by reflection (toObject / set): keep their names,
+# no-arg constructors, getters/setters and @PropertyName annotations.
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+-keep class com.example.luxevista.models.** { *; }
+-keep class com.example.luxevista.RegisterActivity$UserProfile { *; }

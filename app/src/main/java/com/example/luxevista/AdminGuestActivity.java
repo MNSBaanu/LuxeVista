@@ -36,6 +36,7 @@ public class AdminGuestActivity extends AppCompatActivity {
                         String email = doc.getString("email");
                         rows.add((name != null ? name : "Guest") + "\n" + (email != null ? email : ""));
                     }
+                    rows.sort(String.CASE_INSENSITIVE_ORDER);
                     adapter.notifyDataSetChanged();
                     emptyTextView.setText(rows.isEmpty() ? "No guests yet." : rows.size() + " guests");
                 })
