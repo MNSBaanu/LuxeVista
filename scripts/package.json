@@ -3,7 +3,7 @@
   "private": true,
   "description": "One-off maintenance scripts for the LuxeVista Firestore data.",
   "scripts": {
-    "migrate-rooms": "node migrate-rooms.js"
+    "migrate-seed-data": "node migrate-seed-data.js"
   },
   "dependencies": {
     "firebase": "^10.14.1"
