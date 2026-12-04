@@ -151,10 +151,12 @@ describe('bookings', () => {
   it('blocks a booking that does not lock its item, or locks one already held', async () => {
     await assertFails(book(guest(), bookingData(), { lock: false }));
     await assertFails(book(guest(), bookingData(), { heldBy: 'someone-else' }));
-    await assertFails(book(guest(), bookingData({ id: 'b-x' }), { lock: false }).then(() => {}));
     await assertFails(book(guest(), bookingData({ itemId: 'held1', totalPrice: 60000 })));
-    const other = env.authenticatedContext('guest1').firestore();
-    await assertFails(setDoc(doc(other, 'bookings/b-mismatch'), bookingData({ id: 'b-new' })));
+    const db = guest();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'bookings/b-other'), bookingData({ id: 'b-new' }));
+    batch.update(doc(db, 'rooms/room1'), { isAvailable: false, heldBy: 'b-other' });
+    await assertFails(batch.commit());
   });
   it('lets guests read only their own bookings', async () => {
     await assertSucceeds(getDoc(doc(guest(), 'bookings/b1')));
@@ -174,8 +176,9 @@ describe('bookings', () => {
     await assertSucceeds(endBooking(guest(), 'b1', 'cancelled', 'rooms/held1'));
   });
   it('blocks a guest releasing an item held by a booking that has not ended', async () => {
-    const batch = writeBatch(guest());
-    batch.update(doc(guest(), 'rooms/held1'), { isAvailable: true, heldBy: deleteField() });
+    const db = guest();
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'rooms/held1'), { isAvailable: true, heldBy: deleteField() });
     await assertFails(batch.commit());
   });
   it('lets only admins release an item locked by an older app version', async () => {
