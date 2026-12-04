@@ -1,0 +1,11 @@
+{
+  "name": "luxevista-scripts",
+  "private": true,
+  "description": "One-off maintenance scripts for the LuxeVista Firestore data.",
+  "scripts": {
+    "migrate-rooms": "node migrate-rooms.js"
+  },
+  "dependencies": {
+    "firebase": "^10.14.1"
+  }
+}
