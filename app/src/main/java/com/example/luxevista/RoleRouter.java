@@ -15,6 +15,11 @@ public final class RoleRouter {
      * is opened and onFailure runs instead.
      */
     public static void openHome(Activity from, Runnable onFailure) {
+        openHome(from, null, onFailure);
+    }
+
+    /** Same as {@link #openHome(Activity, Runnable)}, running onSuccess just before the home screen opens. */
+    public static void openHome(Activity from, Runnable onSuccess, Runnable onFailure) {
         String uid = FirebaseManager.getInstance().getCurrentUserId();
         if (uid == null) {
             onFailure.run();
@@ -30,6 +35,9 @@ public final class RoleRouter {
                     }
                     Class<?> target = "Admin".equals(document.getString("role"))
                             ? AdminActivity.class : HomeActivity.class;
+                    if (onSuccess != null) {
+                        onSuccess.run();
+                    }
                     Intent intent = new Intent(from, target);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     from.startActivity(intent);
