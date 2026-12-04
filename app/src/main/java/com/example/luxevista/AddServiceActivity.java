@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.bumptech.glide.Glide;
 import com.example.luxevista.models.Service;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
 
 public class AddServiceActivity extends AppCompatActivity {
@@ -141,7 +142,7 @@ public class AddServiceActivity extends AppCompatActivity {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         if (existingService != null) {
             db.collection("services").document(existingService.getId())
-                .set(service)
+                .set(service, SetOptions.merge())
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Service saved successfully", Toast.LENGTH_SHORT).show();
                     finish();

@@ -7,6 +7,7 @@ import com.example.luxevista.models.BookingStatus;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 
@@ -25,6 +26,8 @@ public final class BookingRepository {
     // while Service has no annotation, so its getter isAvailable() is stored as "available".
     private static final String ROOM_AVAILABLE_FIELD = "isAvailable";
     private static final String SERVICE_AVAILABLE_FIELD = "available";
+    // Id of the booking that currently holds the item. The security rules check it.
+    private static final String HELD_BY_FIELD = "heldBy";
 
     private BookingRepository() {
     }
@@ -79,17 +82,20 @@ public final class BookingRepository {
                         FirebaseFirestoreException.Code.FAILED_PRECONDITION);
             }
             transaction.set(bookingRef, booking);
-            transaction.update(itemRef, field, false);
+            transaction.update(itemRef, field, false, HELD_BY_FIELD, booking.getId());
             return null;
         });
     }
 
     /**
-     * Changes a booking's status. Moving a booking to rejected or cancelled also frees the
-     * room/service again, in the same transaction. A booking that is already rejected or
-     * cancelled is never released twice.
+     * Changes a booking's status. Moving a booking to rejected, cancelled or completed also
+     * frees the room/service again, in the same transaction. A booking that has already
+     * ended is never released twice. The item is released only if this booking holds it;
+     * an item locked by an older app version (no heldBy) is released only when asAdmin is true,
+     * because the security rules let only admins do that.
      */
-    public static Task<Void> updateStatus(@NonNull String bookingId, @NonNull String newStatus) {
+    public static Task<Void> updateStatus(@NonNull String bookingId, @NonNull String newStatus,
+                                          boolean asAdmin) {
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         DocumentReference bookingRef = db.collection(BOOKINGS).document(bookingId);
 
@@ -109,15 +115,18 @@ public final class BookingRepository {
                     && itemType != null && itemId != null;
 
             DocumentReference itemRef = null;
-            boolean itemExists = false;
             if (release) {
                 itemRef = db.collection(collectionFor(itemType)).document(itemId);
-                itemExists = transaction.get(itemRef).exists();
+                DocumentSnapshot item = transaction.get(itemRef);
+                String heldBy = item.getString(HELD_BY_FIELD);
+                release = item.exists()
+                        && (bookingId.equals(heldBy) || (heldBy == null && asAdmin));
             }
 
             transaction.update(bookingRef, "status", newStatus);
-            if (release && itemExists) {
-                transaction.update(itemRef, availabilityFieldFor(itemType), true);
+            if (release) {
+                transaction.update(itemRef, availabilityFieldFor(itemType), true,
+                        HELD_BY_FIELD, FieldValue.delete());
             }
             return null;
         });

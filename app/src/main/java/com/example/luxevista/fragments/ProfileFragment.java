@@ -104,7 +104,7 @@ public class ProfileFragment extends Fragment {
                     for (DocumentSnapshot doc : snapshots.getDocuments()) {
                         total++;
                         String status = doc.getString("status");
-                        if (BookingStatus.isApproved(status)) confirmed++;
+                        if (BookingStatus.isApproved(status) || Booking.STATUS_COMPLETED.equals(status)) confirmed++;
                         if (Booking.STATUS_CANCELLED.equals(status)) cancelled++;
                     }
 

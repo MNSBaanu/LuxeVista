@@ -68,8 +68,8 @@ public class AdminBookingActivity extends AppCompatActivity {
     }
 
     public void updateBookingStatus(String bookingId, String status) {
-        // Rejecting also frees the room/service, in the same transaction
-        BookingRepository.updateStatus(bookingId, status)
+        // Rejecting or checking out also frees the room/service, in the same transaction
+        BookingRepository.updateStatus(bookingId, status, true)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Booking " + status + " successfully", Toast.LENGTH_SHORT).show();
                     loadBookings();

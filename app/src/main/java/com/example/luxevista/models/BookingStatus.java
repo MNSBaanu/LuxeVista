@@ -6,9 +6,10 @@ public final class BookingStatus {
     private BookingStatus() {
     }
 
-    /** A rejected or cancelled booking no longer holds its room or service. */
+    /** A rejected, cancelled or completed booking no longer holds its room or service. */
     public static boolean isTerminal(String status) {
-        return Booking.STATUS_REJECTED.equals(status) || Booking.STATUS_CANCELLED.equals(status);
+        return Booking.STATUS_REJECTED.equals(status) || Booking.STATUS_CANCELLED.equals(status)
+                || Booking.STATUS_COMPLETED.equals(status);
     }
 
     /** "confirmed" is the value older app versions wrote for what is now "approved". */

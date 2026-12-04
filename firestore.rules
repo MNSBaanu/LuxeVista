@@ -22,9 +22,47 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
     }
 
-    // Guests may only flip the availability flag of a room/service (done while booking or cancelling).
-    function onlyAvailabilityChanged(field) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]);
+    function bookingPath(bookingId) {
+      return /databases/$(database)/documents/bookings/$(bookingId);
+    }
+
+    // Guests may only lock or release a room/service as part of their own booking write:
+    // lock when the same write creates their booking (heldBy = its id), release when the
+    // same write ends the booking that holds it.
+    function guestAvailabilityChange(field, itemId) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field, 'heldBy'])
+        && (lockedByNewBooking(field, itemId) || releasedByEndedBooking(field));
+    }
+
+    function lockedByNewBooking(field, itemId) {
+      let bookingId = request.resource.data.get('heldBy', '');
+      return resource.data[field] == true
+        && request.resource.data[field] == false
+        && bookingId is string && bookingId != ''
+        && !exists(bookingPath(bookingId))
+        && existsAfter(bookingPath(bookingId))
+        && getAfter(bookingPath(bookingId)).data.userId == request.auth.uid
+        && getAfter(bookingPath(bookingId)).data.itemId == itemId;
+    }
+
+    function releasedByEndedBooking(field) {
+      let bookingId = resource.data.get('heldBy', '');
+      return request.resource.data[field] == true
+        && !('heldBy' in request.resource.data)
+        && bookingId is string && bookingId != ''
+        && get(bookingPath(bookingId)).data.status in ['pending', 'approved', 'confirmed']
+        && getAfter(bookingPath(bookingId)).data.status in ['cancelled', 'rejected', 'completed'];
+    }
+
+    // A new booking must lock its item in the same write: free before, held by this booking after.
+    function locksItem(booking, bookingId) {
+      let coll = booking.itemType == 'room' ? 'rooms' : 'services';
+      let field = booking.itemType == 'room' ? 'isAvailable' : 'available';
+      let before = get(/databases/$(database)/documents/$(coll)/$(booking.itemId)).data;
+      let after = getAfter(/databases/$(database)/documents/$(coll)/$(booking.itemId)).data;
+      return before.get(field, false) == true
+        && after.get(field, true) == false
+        && after.get('heldBy', '') == bookingId;
     }
 
     // The price of a new booking must match the room/service price stored in Firestore.
@@ -54,14 +92,14 @@ service cloud.firestore {
     match /rooms/{roomId} {
       allow read: if signedIn();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && onlyAvailabilityChanged('isAvailable'));
+      allow update: if isAdmin() || (signedIn() && guestAvailabilityChange('isAvailable', roomId));
     }
 
     // Service stores its flag as "available" (no @PropertyName on the model).
     match /services/{serviceId} {
       allow read: if signedIn();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signedIn() && onlyAvailabilityChanged('available'));
+      allow update: if isAdmin() || (signedIn() && guestAvailabilityChange('available', serviceId));
     }
 
     match /attractions/{attractionId} {
@@ -71,13 +109,15 @@ service cloud.firestore {
 
     match /bookings/{bookingId} {
       allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
-      // Guests create their own pending bookings only.
+      // Guests create their own pending bookings only, locking the item in the same write.
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.id == bookingId
         && request.resource.data.keys().hasOnly(['id', 'userId', 'itemId', 'itemType', 'itemName',
                                                  'startDate', 'endDate', 'totalPrice', 'status', 'createdAt'])
-        && priceMatches(request.resource.data);
+        && priceMatches(request.resource.data)
+        && locksItem(request.resource.data, bookingId);
       // Admin: any change. Guest: cancel their own booking, nothing else.
       allow update: if isAdmin()
         || (signedIn()
