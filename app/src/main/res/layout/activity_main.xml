@@ -13,10 +13,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="120dp"
         android:text="@string/luxevista_resort"
-        android:textColor="@color/white"
+        android:textColor="@color/textPrimary"
         android:textSize="38sp"
         android:textStyle="bold"
-        android:fontFamily="serif"
+        android:fontFamily="@font/inter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

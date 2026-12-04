@@ -20,9 +20,9 @@
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
         android:text="Settings"
-        android:textColor="@color/colorPrimary"
-        android:fontFamily="serif"
-        android:textSize="24sp"
+        android:textColor="@color/textPrimary"
+        android:fontFamily="@font/inter"
+        android:textSize="34sp"
         android:textStyle="bold" />
 
     <TextView
