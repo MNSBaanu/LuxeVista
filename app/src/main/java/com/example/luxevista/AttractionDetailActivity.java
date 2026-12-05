@@ -69,11 +69,6 @@ public class AttractionDetailActivity extends AppCompatActivity {
         attractionDistanceTextView.setText(attraction.getDetails());
         attractionDescriptionTextView.setText(attraction.getDescription());
 
-        // Set image from drawable resource
-        if (attraction.getImageResId() != 0) {
-            attractionImageView.setImageResource(attraction.getImageResId());
-        } else {
-            attractionImageView.setImageResource(R.drawable.placeholder_image);
-        }
+        ImageBinder.bind(this, attractionImageView, attraction.getImageURL(), attraction.getImageResId());
     }
 }

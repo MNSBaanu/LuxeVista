@@ -15,11 +15,14 @@ public final class ImageBinder {
         if (imageUrl != null && !imageUrl.isEmpty()) {
             Glide.with(context)
                     .load(imageUrl)
-                    .placeholder(fallbackResId != 0 ? fallbackResId : R.drawable.placeholder_image)
+                    .placeholder(R.drawable.placeholder_image)
                     .error(fallbackResId != 0 ? fallbackResId : R.drawable.placeholder_image)
                     .into(view);
         } else if (fallbackResId != 0) {
-            view.setImageResource(fallbackResId);
+            Glide.with(context)
+                    .load(fallbackResId)
+                    .placeholder(R.drawable.placeholder_image)
+                    .into(view);
         } else {
             view.setImageResource(R.drawable.placeholder_image);
         }
