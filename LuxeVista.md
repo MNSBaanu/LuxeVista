@@ -73,3 +73,4 @@ author: MNS Baanu
 - 2026-12-04: PR #5 merged. Low audit fixes: R8 + signing, images resized before upload, LKR formatting, sorted admin lists, untrimmed passwords, password reset, Activity Result API.
 - 2026-12-05: Dark luxury UI refresh (onyx + gold palette, Material3 dark themes for guest and admin, serif headings, recoloured drawables/icons) on branch `feat/dark-luxury-ui`.
 - 2026-12-05: Second audit. Seed-data migration extended to services and attractions; placeholder tint fixed for dark mode; unused quick-action code removed; Inter OFL licence added under assets.
+- 2026-12-05: Faster screens: bundled photos resized (about 28 MB to 1.8 MB) and moved to `drawable-nodpi`, loaded through Glide; placeholder vector 24dp; splash delay 500 ms.
