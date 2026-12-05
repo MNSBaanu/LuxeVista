@@ -62,10 +62,15 @@ author: MNS Baanu
 - [ ] Restrict Cloudinary unsigned preset and the Firebase API key in their consoles
 - [ ] Email verification; paging for admin lists
 
+- [ ] Run `scripts/migrate-seed-data.js --apply`: seeded rooms, services and attractions use field names the app doesn't read
+- [ ] `@mipmap/logo` and `@mipmap/login_illustration` icon sets (and `logo_background.xml`) are unused
+- [ ] Edge-to-edge opt-out stops working when targeting SDK 36
+
 ## Log
 - 2026-12-04: Deep audit (security rules, booking flow, lifecycle, build). Note created.
 - 2026-12-04: Rules tie availability to bookings via `heldBy`; admin check-out status `completed`; admin edits merge instead of overwrite.
 - 2026-12-04: Medium audit fixes: profile listener cleanup, register rollback, login via RoleRouter, held items stay unavailable on edit, rules check booking dates and item name.
 - 2026-12-04: PR #5 merged. Low audit fixes: R8 + signing, images resized before upload, LKR formatting, sorted admin lists, untrimmed passwords, password reset, Activity Result API.
 - 2026-12-05: Dark luxury UI refresh (onyx + gold palette, Material3 dark themes for guest and admin, serif headings, recoloured drawables/icons) on branch `feat/dark-luxury-ui`.
+- 2026-12-05: Second audit. Seed-data migration extended to services and attractions; placeholder tint fixed for dark mode; unused quick-action code removed; Inter OFL licence added under assets.
 - 2026-12-05: Faster screens: bundled photos resized (about 28 MB to 1.8 MB) and moved to `drawable-nodpi`, loaded through Glide; placeholder vector 24dp; splash delay 500 ms.

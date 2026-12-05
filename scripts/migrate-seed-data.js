@@ -1,9 +1,10 @@
-// One-time migration for rooms seeded with the old field names.
+// One-time migration for rooms, services and attractions seeded with field names the app
+// doesn't read. Keys that only differ by surrounding spaces (e.g. "price ") are matched too.
 //
-//   price / "price "  -> pricePerNight
-//   beds              -> maxOccupancy
-//   status            -> isAvailable (true only for "available"-like values)
-//   imageURL          -> imageUrl
+//   rooms:        price -> pricePerNight, beds -> maxOccupancy,
+//                 status -> isAvailable (true only for "available"-like values), imageURL -> imageUrl
+//   services:     isAvailable / status -> available, "description " -> description
+//   attractions:  imageUrl -> imageURL, "location " -> location
 //
 // It signs in as an Admin account (email and password are typed at the prompt, never stored)
 // and writes through the normal security rules. A field the app already uses is never overwritten,
@@ -11,8 +12,8 @@
 //
 // Usage (from this folder):
 //   npm install
-//   node migrate-rooms.js            dry run: prints the changes, writes nothing
-//   node migrate-rooms.js --apply    writes the changes
+//   node migrate-seed-data.js            dry run: prints the changes, writes nothing
+//   node migrate-seed-data.js --apply    writes the changes
 
 const fs = require('fs');
 const path = require('path');
@@ -64,19 +65,35 @@ function toAvailable(status) {
   return undefined;
 }
 
-function changesFor(data) {
+const toText = (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+const toWholeNumber = (v) => { const n = toNumber(v); return n === undefined ? undefined : Math.round(n); };
+
+// collection -> [field the app reads, old field names to take it from (first found wins), converter]
+const PLANS = {
+  rooms: [
+    ['pricePerNight', ['price'], toNumber],
+    ['maxOccupancy', ['beds'], toWholeNumber],
+    ['isAvailable', ['status'], toAvailable],
+    ['imageUrl', ['imageURL'], toText],
+  ],
+  services: [
+    ['available', ['isAvailable', 'status'], toAvailable],
+    ['description', ['description'], toText],
+  ],
+  attractions: [
+    ['imageURL', ['imageUrl'], toText],
+    ['location', ['location'], toText],
+  ],
+};
+
+function changesFor(collectionName, data) {
   const changes = {};
   const problems = [];
-  const plan = [
-    ['pricePerNight', 'price', toNumber],
-    ['maxOccupancy', 'beds', (v) => { const n = toNumber(v); return n === undefined ? undefined : Math.round(n); }],
-    ['isAvailable', 'status', toAvailable],
-    ['imageUrl', 'imageURL', (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)],
-  ];
-  for (const [target, source, convert] of plan) {
+  for (const [target, sources, convert] of PLANS[collectionName]) {
     if (data[target] !== undefined) continue;
+    const source = sources.find((name) => oldValue(data, name) !== undefined);
+    if (source === undefined) continue;
     const raw = oldValue(data, source);
-    if (raw === undefined) continue;
     const converted = convert(raw);
     if (converted === undefined) problems.push(`${source}=${JSON.stringify(raw)} could not be converted`);
     else changes[target] = converted;
@@ -99,26 +116,30 @@ async function main() {
     throw new Error('This account is not an Admin. Set users/<uid>.role to "Admin" in the Firebase console first.');
   }
 
-  const rooms = await getDocs(collection(db, 'rooms'));
   const batch = writeBatch(db);
   let changed = 0;
-  for (const room of rooms.docs) {
-    const data = room.data();
-    const { changes, problems } = changesFor(data);
-    const label = `${room.id} (${data.name ?? oldValue(data, 'roomNumber') ?? 'unnamed'})`;
-    if (Object.keys(changes).length === 0 && problems.length === 0) {
-      console.log(`  ok        ${label}`);
-      continue;
+  for (const collectionName of Object.keys(PLANS)) {
+    const snapshot = await getDocs(collection(db, collectionName));
+    console.log(`\n${collectionName} (${snapshot.size})`);
+    for (const item of snapshot.docs) {
+      const data = item.data();
+      const { changes, problems } = changesFor(collectionName, data);
+      const name = data.name ?? data.title ?? oldValue(data, 'roomNumber') ?? 'unnamed';
+      const label = `${item.id} (${name})`;
+      if (Object.keys(changes).length === 0 && problems.length === 0) {
+        console.log(`  ok        ${label}`);
+        continue;
+      }
+      if (Object.keys(changes).length > 0) {
+        changed++;
+        batch.update(item.ref, changes);
+        console.log(`  update    ${label}: ${JSON.stringify(changes)}`);
+      }
+      for (const p of problems) console.log(`  CHECK     ${label}: ${p}`);
     }
-    if (Object.keys(changes).length > 0) {
-      changed++;
-      batch.update(room.ref, changes);
-      console.log(`  update    ${label}: ${JSON.stringify(changes)}`);
-    }
-    for (const p of problems) console.log(`  CHECK     ${label}: ${p}`);
   }
 
-  console.log(`\n${rooms.size} rooms, ${changed} to update.`);
+  console.log(`\n${changed} documents to update.`);
   if (APPLY && changed > 0) {
     await batch.commit();
     console.log('Done: changes written.');
